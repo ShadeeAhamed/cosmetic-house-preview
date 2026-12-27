@@ -3011,7 +3011,7 @@ document.addEventListener("error", (event) => {
     note.textContent = "Preview mode: live ordering is disabled. No customer details were sent.";
     event.target.prepend(note);
   }, true);
-  document.querySelectorAll("[data-checkout], [data-whatsapp-checkout], [data-whatsapp-quick]").forEach((control) => {
+  document.querySelectorAll("[data-checkout], [data-whatsapp-checkout], [data-whatsapp-quick], [data-whatsapp-template]").forEach((control) => {
     if ("disabled" in control) control.disabled = true;
     control.setAttribute("aria-disabled", "true");
     if (control.tagName === "A") {
