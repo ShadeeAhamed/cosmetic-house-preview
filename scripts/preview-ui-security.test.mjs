@@ -45,7 +45,7 @@ test("preview backend defaults to loopback rather than all network interfaces", 
   assert.match(server, /process\.env\.HOST \|\| "127\.0\.0\.1"/);
 });
 
-test("preview homepage is explicitly excluded from search indexing", async () => {
+test("homepage collection picks only use curated existing image assets", async () => {\n  const collections = await read("assets/editorial/home-collections.js");\n  assert.doesNotMatch(collections, /beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa\\.jpg|cosrx-low-ph-good-morning-gel-cleanser\\.jpg/);\n  assert.match(collections, /skin1004-madagascar-centella-tone-brightening-capsule-ampoule/);\n});\n\ntest("preview guard also protects the preview custom domain", async () => {\n  const script = await read("script.js");\n  assert.match(script, /preview\\.cosmetichouse\\.com\\.lk/);\n  assert.match(script, /data-whatsapp-quick/);\n});\n\ntest("preview homepage is explicitly excluded from search indexing", async () => {
   const html = await read("index.html");
   assert.match(html, /name="robots" content="noindex, nofollow/);
 });
