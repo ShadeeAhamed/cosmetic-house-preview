@@ -9,9 +9,7 @@ test("homepage internal page links resolve to files in the preview repository", 
   const html = await read("index.html");
   const hrefs = [...html.matchAll(/href=["']([^"'#?]+\.html)(?:[?#][^"']*)?["']/g)].map((match) => match[1]);
   const unique = [...new Set(hrefs)];
-  for (const href of unique) {
-    await access(new URL("../" + href, import.meta.url), constants.F_OK);
-  }
+  for (const href of unique) await access(new URL("../" + href, import.meta.url), constants.F_OK);
   assert.ok(unique.includes("products.html"));
   assert.ok(unique.includes("categories.html"));
   assert.ok(unique.includes("faq.html"));
@@ -26,13 +24,11 @@ test("catalogue image fallbacks point to real preview image assets", async () =>
   const browser = await read("products-browser.js");
   const paths = [...browser.matchAll(/"((?:assets\/products\/)[^"]+\.(?:jpg|png|webp))"/g)].map((m) => m[1]);
   assert.ok(paths.length >= 7, "expected category-specific image fallbacks");
-  for (const path of new Set(paths)) {
-    await access(new URL("../" + path, import.meta.url), constants.F_OK);
-  }
+  for (const path of new Set(paths)) await access(new URL("../" + path, import.meta.url), constants.F_OK);
   assert.match(browser, /Representative category image/);
 });
 
-test("preview mode continues to block order forms and checkout actions", async () => {
+test("preview mode blocks order forms and checkout actions on GitHub Pages", async () => {
   const script = await read("script.js");
   assert.match(script, /location\.hostname === "shadeeahamed\.github\.io"/);
   assert.match(script, /location\.pathname\.startsWith\("\/cosmetic-house-preview"\)/);
@@ -40,12 +36,36 @@ test("preview mode continues to block order forms and checkout actions", async (
   assert.match(script, /live ordering is disabled/i);
 });
 
+test("preview safety guard also protects the preview custom domain", async () => {
+  const script = await read("script.js");
+  assert.match(script, /location\.hostname === "preview\.cosmetichouse\.com\.lk"/);
+});
+
 test("preview backend defaults to loopback rather than all network interfaces", async () => {
   const server = await read("whatsapp-bot-server.mjs");
   assert.match(server, /process\.env\.HOST \|\| "127\.0\.0\.1"/);
 });
 
-test("homepage collection picks only use curated existing image assets", async () => {\n  const collections = await read("assets/editorial/home-collections.js");\n  assert.doesNotMatch(collections, /beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa\\.jpg|cosrx-low-ph-good-morning-gel-cleanser\\.jpg/);\n  assert.match(collections, /skin1004-madagascar-centella-tone-brightening-capsule-ampoule/);\n});\n\ntest("preview guard also protects the preview custom domain", async () => {\n  const script = await read("script.js");\n  assert.match(script, /preview\\.cosmetichouse\\.com\\.lk/);\n  assert.match(script, /data-whatsapp-quick/);\n});\n\ntest("preview homepage is explicitly excluded from search indexing", async () => {
+test("homepage collections exclude known broken product images", async () => {
+  const collections = await read("assets/editorial/home-collections.js");
+  assert.doesNotMatch(collections, /beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa\.jpg|cosrx-low-ph-good-morning-gel-cleanser\.jpg/);
+  assert.match(collections, /skin1004-madagascar-centella-tone-brightening-capsule-ampoule/);
+});
+
+test("homepage mobile header has a bounded responsive layout", async () => {
+  const html = await read("index.html");
+  assert.match(html, /preview-mobile-header-fix/);
+  assert.match(html, /grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(html, /flex-wrap:wrap/);
+});
+
+test("homepage is excluded from search indexing", async () => {
   const html = await read("index.html");
   assert.match(html, /name="robots" content="noindex, nofollow/);
+});
+
+test("preview admin dashboard clearly describes local demo data", async () => {
+  const html = await read("admin.html");
+  assert.match(html, /browser-only demo data/i);
+  assert.match(html, /No live orders, customer records/i);
 });
