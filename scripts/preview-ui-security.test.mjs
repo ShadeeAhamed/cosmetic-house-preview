@@ -89,4 +89,6 @@ test("product detail and quick-view images open a full-screen image preview", as
   assert.match(script, /quickViewContent\?\.addEventListener\("click", \(event\) => \{\s*const productImage = event\.target\.closest\("\.dialog-photo img"\)/);
   assert.match(styles, /\.product-image-preview\[open\]\{display:grid\}/);
   assert.match(styles, /object-fit:contain/);
+  assert.match(script, /aria-label="Enlarge product image"/);
+  assert.match(styles, /\\.product-image-zoom\\{position:absolute/);
 });
