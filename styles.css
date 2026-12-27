@@ -5690,3 +5690,16 @@ body {
 .category-copy span{display:inline-flex;align-items:center;gap:.3rem}
 @media(max-width:760px){.category-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.category-photo{height:clamp(150px,42vw,205px);min-height:150px}.category-photo img{padding:.55rem}.category-copy{min-height:160px}}
 @media(prefers-reduced-motion:reduce){.category-hub-card,.category-photo img{transition:none}}
+
+
+/* Preview QA: resilient mobile navigation and text-based KOKO wordmark. */
+.koko-wordmark{display:inline-flex;align-items:center;justify-content:center;min-width:3.6rem;padding:.12rem .35rem;border:1px solid #25202a;border-radius:.3rem;color:#25202a;background:#fff;font:900 .82rem/1.3 Arial,sans-serif;letter-spacing:.08em;flex:0 0 auto}
+@media(max-width:760px){
+  .site-header{min-width:0;max-width:100%;flex-wrap:wrap;align-items:center;gap:.55rem .7rem;padding:.7rem .85rem}
+  .site-header .brand{min-width:0;max-width:100%;flex:1 1 10rem;gap:.5rem}
+  .site-header .brand img{width:2.65rem;height:2.65rem;flex:0 0 auto}
+  .site-header .main-nav{display:flex;flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:.45rem .85rem;width:100%;min-width:0;font-size:.8rem;line-height:1.35}
+  .site-header .main-nav a{white-space:nowrap}
+  .site-header .header-actions{display:flex;flex:0 1 auto;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.35rem;min-width:0}
+}
+@media(max-width:380px){.site-header .main-nav{gap:.4rem .65rem;font-size:.76rem}}
