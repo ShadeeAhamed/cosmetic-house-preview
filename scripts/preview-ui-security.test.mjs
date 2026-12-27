@@ -70,3 +70,12 @@ test("preview admin dashboard clearly describes local demo data", async () => {
   assert.match(html, /browser-only demo data/i);
   assert.match(html, /No live orders, customer records/i);
 });
+
+
+test("single catalogue search results are centred and use singular count grammar", async () => {
+  const browser = await read("products-browser.js");
+  const page = await read("products.html");
+  assert.match(browser, /list\.length===1\?" product":" products"/);
+  assert.match(browser, /classList\.toggle\("is-single-result",list\.length===1\)/);
+  assert.match(page, /\.catalog-grid\.is-single-result\{grid-template-columns:minmax\(0,min\(100%,380px\)\);justify-content:center\}/);
+});
