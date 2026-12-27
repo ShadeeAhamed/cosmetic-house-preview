@@ -81,14 +81,14 @@ test("single catalogue search results are centred and use singular count grammar
 });
 
 
-test("product detail and quick-view images open a full-screen image preview", async () => {
+test("product detail and quick-view images open a full-screen image preview from an accessible plus button", async () => {
   const script = await read("script.js");
   const styles = await read("styles.css");
-  assert.match(script, /function openProductImagePreview\(image\)/);
-  assert.match(script, /productPageContent\.addEventListener\("click", \(event\) => \{\s*const productImage = event\.target\.closest\("\.dialog-photo img"\)/);
-  assert.match(script, /quickViewContent\?\.addEventListener\("click", \(event\) => \{\s*const productImage = event\.target\.closest\("\.dialog-photo img"\)/);
-  assert.match(styles, /\.product-image-preview\[open\]\{display:grid\}/);
-  assert.match(styles, /object-fit:contain/);
+  assert.match(script, /function openProductImagePreview\\(image\\)/);
+  assert.match(script, /productPageContent\\.addEventListener\\("click", \\(event\\) => \\{\\s*const zoomButton = event\\.target\\.closest\\("\\.product-image-zoom"\\)/);
+  assert.match(script, /quickViewContent\\?\\.addEventListener\\("click", \\(event\\) => \\{\\s*const zoomButton = event\\.target\\.closest\\("\\.product-image-zoom"\\)/);
   assert.match(script, /aria-label="Enlarge product image"/);
-  assert.match(styles, /\\.product-image-zoom\\{position:absolute/);
+  assert.match(styles, /\\.product-image-preview\\[open\\]\\{display:grid\\}/);
+  assert.match(styles, /object-fit:contain/);
+  assert.ok(styles.includes(".product-image-zoom{position:absolute"));
 });
