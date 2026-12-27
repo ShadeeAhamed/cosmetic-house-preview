@@ -19,3 +19,4 @@ jobs:
           node --check whatsapp-bot-server.mjs
           node --check admin.js
           node --check catalogue-review.js
+      - run: node --check products-browser.js
