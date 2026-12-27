@@ -5694,7 +5694,7 @@ body {
 
 /* Second-pass responsive header correction for every storefront page. */
 @media (max-width: 760px) {
-  .site-header:not(.luxury-nav) {
+  .site-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -5702,11 +5702,11 @@ body {
     gap: .55rem .8rem;
     padding: .75rem .9rem;
   }
-  .site-header:not(.luxury-nav) > .brand {
+  .site-header > .brand {
     flex: 1 1 100%;
     min-width: 0;
   }
-  .site-header:not(.luxury-nav) > .main-nav {
+  .site-header > .main-nav {
     display: flex;
     flex: 1 1 100%;
     flex-wrap: wrap;
@@ -5717,7 +5717,7 @@ body {
     font-size: .82rem;
     line-height: 1.4;
   }
-  .site-header:not(.luxury-nav) > .main-nav a {
+  .site-header > .main-nav a {
     white-space: nowrap;
   }
 }
