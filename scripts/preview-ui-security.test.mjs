@@ -77,3 +77,11 @@ test("shared headers have a mobile wrapping rule on non-home pages", async () =>
   assert.match(css, /flex-wrap:\s*wrap/);
   assert.match(css, /\.site-header > \.main-nav/);
 });
+
+
+test("homepage hero uses the supplied cropped beauty campaign asset", async () => {
+  const html = await read("index.html");
+  assert.ok(html.includes("assets/editorial/cosmetic-house-hero.webp"));
+  assert.ok(!html.includes("signature-model-glasses.webp"));
+  await access(new URL("../assets/editorial/cosmetic-house-hero.webp", import.meta.url), constants.F_OK);
+});
