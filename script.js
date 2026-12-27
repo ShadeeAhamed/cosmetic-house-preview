@@ -1447,6 +1447,29 @@ function toggleWishlist(index) {
   syncWishlistToCloud();
 }
 
+function openProductImagePreview(image) {
+  if (!image || !image.src) return;
+  let dialog = document.querySelector("[data-product-image-preview]");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.className = "product-image-preview";
+    dialog.dataset.productImagePreview = "";
+    dialog.setAttribute("aria-label", "Expanded product image");
+    dialog.innerHTML = '<button type="button" class="product-image-preview-close" aria-label="Close enlarged image">×</button><img alt="">';
+    document.body.append(dialog);
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog || event.target.closest(".product-image-preview-close")) dialog.close();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target.tagName === "IMG") dialog.close();
+    });
+  }
+  const previewImage = dialog.querySelector("img");
+  previewImage.src = image.currentSrc || image.src;
+  previewImage.alt = image.alt || "Product image enlarged";
+  if (!dialog.open) dialog.showModal();
+}
+
 function renderQuickView(index) {
   const product = products[index];
   const rating = productRating(product);
@@ -2021,6 +2044,8 @@ productGrid.addEventListener("click", (event) => {
 });
 
 productPageContent.addEventListener("click", (event) => {
+  const productImage = event.target.closest(".dialog-photo img");
+  if (productImage) { openProductImagePreview(productImage); return; }
   const addButton = event.target.closest("[data-add]");
   const relatedButton = event.target.closest("[data-view-related]");
   if (addButton) addToCart(Number(addButton.dataset.add));
@@ -2028,6 +2053,8 @@ productPageContent.addEventListener("click", (event) => {
 });
 
 quickViewContent?.addEventListener("click", (event) => {
+  const productImage = event.target.closest(".dialog-photo img");
+  if (productImage) { openProductImagePreview(productImage); return; }
   const addButton = event.target.closest("[data-add]");
   const viewButton = event.target.closest("[data-view]");
   if (addButton) addToCart(Number(addButton.dataset.add));
