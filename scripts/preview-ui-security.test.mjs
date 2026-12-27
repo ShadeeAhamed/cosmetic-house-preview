@@ -32,7 +32,7 @@ test("preview mode blocks order forms and checkout actions on GitHub Pages", asy
   const script = await read("script.js");
   assert.match(script, /location\.hostname === "shadeeahamed\.github\.io"/);
   assert.match(script, /location\.pathname\.startsWith\("\/cosmetic-house-preview"\)/);
-  assert.match(script, /\[data-checkout\], \[data-whatsapp-checkout\], \[data-whatsapp-quick\]/);
+  assert.match(script, /\[data-checkout\], \[data-whatsapp-checkout\], \[data-whatsapp-quick\], \[data-whatsapp-template\]/);
   assert.match(script, /live ordering is disabled/i);
 });
 
@@ -68,4 +68,12 @@ test("preview admin dashboard clearly describes local demo data", async () => {
   const html = await read("admin.html");
   assert.match(html, /browser-only demo data/i);
   assert.match(html, /No live orders, customer records/i);
+});
+
+
+test("shared headers have a mobile wrapping rule on non-home pages", async () => {
+  const css = await read("styles.css");
+  assert.match(css, /\.site-header:not\(\.luxury-nav\)/);
+  assert.match(css, /flex-wrap:\s*wrap/);
+  assert.match(css, /\.site-header:not\(\.luxury-nav\) > \.main-nav/);
 });
