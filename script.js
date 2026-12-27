@@ -2054,8 +2054,8 @@ productPageContent.addEventListener("click", (event) => {
 });
 
 quickViewContent?.addEventListener("click", (event) => {
-  const productImage = event.target.closest(".dialog-photo img");
-  if (productImage) { openProductImagePreview(productImage); return; }
+  const zoomButton = event.target.closest(".product-image-zoom");
+  if (zoomButton) { openProductImagePreview(zoomButton.closest(".dialog-photo")?.querySelector("img")); return; }
   const addButton = event.target.closest("[data-add]");
   const viewButton = event.target.closest("[data-view]");
   if (addButton) addToCart(Number(addButton.dataset.add));
