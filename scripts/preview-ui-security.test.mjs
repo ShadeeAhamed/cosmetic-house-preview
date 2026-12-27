@@ -79,3 +79,14 @@ test("single catalogue search results are centred and use singular count grammar
   assert.match(browser, /classList\.toggle\("is-single-result",list\.length===1\)/);
   assert.match(page, /\.catalog-grid\.is-single-result\{grid-template-columns:minmax\(0,min\(100%,380px\)\);justify-content:center\}/);
 });
+
+
+test("product detail and quick-view images open a full-screen image preview", async () => {
+  const script = await read("script.js");
+  const styles = await read("styles.css");
+  assert.match(script, /function openProductImagePreview\(image\)/);
+  assert.match(script, /productPageContent\.addEventListener\("click", \(event\) => \{\s*const productImage = event\.target\.closest\("\.dialog-photo img"\)/);
+  assert.match(script, /quickViewContent\?\.addEventListener\("click", \(event\) => \{\s*const productImage = event\.target\.closest\("\.dialog-photo img"\)/);
+  assert.match(styles, /\.product-image-preview\[open\]\{display:grid\}/);
+  assert.match(styles, /object-fit:contain/);
+});
