@@ -26,7 +26,7 @@ jobs:
       - name: Stage public preview files only
         run: |
           mkdir -p _site
-          for file in index.html about.html account.html blog.html cart.html categories.html checkout.html contact.html delivery-policy.html faq.html products.html privacy-policy.html refund-policy.html return-policy.html search.html terms-and-conditions.html track-order.html wishlist.html admin.html admin.js catalogue-review.html catalogue-review.js catalog-data.js catalog-data.json shopify-config.js script.js styles.css cosmetic-house-logo.jpeg site.webmanifest favicon-16x16.png favicon-32x32.png favicon.ico android-chrome-192x192.png android-chrome-512x512.png apple-touch-icon.png robots.txt; do
+          for file in index.html about.html account.html blog.html cart.html categories.html checkout.html contact.html delivery-policy.html faq.html products.html privacy-policy.html refund-policy.html return-policy.html search.html terms-and-conditions.html track-order.html wishlist.html admin.html admin.js catalogue-review.html catalogue-review.js catalog-data.js catalog-data.json shopify-config.js script.js styles.css cosmetic-house-logo.jpeg site.webmanifest favicon-16x16.png favicon-32x32.png favicon.ico android-chrome-192x192.png android-chrome-512x512.png apple-touch-icon.png robots.txt CNAME; do
             if [ -f "$file" ]; then cp "$file" _site/; fi
           done
           if [ -d assets ]; then cp -R assets _site/; fi
