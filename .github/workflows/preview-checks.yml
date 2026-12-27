@@ -2,7 +2,7 @@ name: Isolated preview checks
 on:
   pull_request:
   push:
-    branches: [main, "review/**"]
+    branches: [main, "review/**", "security/**"]
 permissions:
   contents: read
 jobs:
@@ -19,5 +19,8 @@ jobs:
           node --check whatsapp-bot-server.mjs
           node --check admin.js
           node --check catalogue-review.js
-      - run: node --check products-browser.js
+      - name: Check storefront scripts
+        run: |
+          node --check products-browser.js
           node --check assets/editorial/home-collections.js
+          node --check assets/editorial/best-sellers.js
