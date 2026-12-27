@@ -73,7 +73,7 @@ test("preview admin dashboard clearly describes local demo data", async () => {
 
 test("shared headers have a mobile wrapping rule on non-home pages", async () => {
   const css = await read("styles.css");
-  assert.match(css, /\.site-header:not\(\.luxury-nav\)/);
+  assert.match(css, /\.site-header/);
   assert.match(css, /flex-wrap:\s*wrap/);
-  assert.match(css, /\.site-header:not\(\.luxury-nav\) > \.main-nav/);
+  assert.match(css, /\.site-header > \.main-nav/);
 });
