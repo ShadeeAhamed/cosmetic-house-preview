@@ -1,0 +1,15 @@
+{
+  "name": "cosmetic-house-lk-isolated-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:backend": "node whatsapp-bot-server.mjs",
+    "test": "node --test scripts/*.test.mjs scripts/database/*.test.mjs",
+    "db:dry-run": "node scripts/database/migrate-json-to-sqlite.mjs --dry-run",
+    "db:migrate": "node scripts/database/migrate-json-to-sqlite.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
