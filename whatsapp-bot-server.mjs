@@ -39,7 +39,7 @@ loadEnvFile(".env.whatsapp");
 loadEnvFile(".env");
 
 const port = Number(process.env.PORT || 8787);
-const host = process.env.HOST || "0.0.0.0";
+const host = process.env.HOST || "127.0.0.1";
 const verifyToken = String(process.env.WHATSAPP_VERIFY_TOKEN || "").trim();
 const accessToken = process.env.WHATSAPP_ACCESS_TOKEN || "";
 const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || "";
