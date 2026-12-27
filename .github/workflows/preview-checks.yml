@@ -20,3 +20,4 @@ jobs:
           node --check admin.js
           node --check catalogue-review.js
       - run: node --check products-browser.js
+          node --check assets/editorial/home-collections.js
