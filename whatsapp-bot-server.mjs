@@ -39,7 +39,7 @@ loadEnvFile(".env.whatsapp");
 loadEnvFile(".env");
 
 const port = Number(process.env.PORT || 8787);
-const host = process.env.HOST || "0.0.0.0";
+const host = process.env.HOST || "127.0.0.1";
 const verifyToken = String(process.env.WHATSAPP_VERIFY_TOKEN || "").trim();
 const accessToken = process.env.WHATSAPP_ACCESS_TOKEN || "";
 const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || "";
@@ -381,8 +381,8 @@ function safeEqual(left, right) {
 }
 
 function allowRate(request, key, limit = 12, windowMs = 60_000) {
-  const forwarded = String(request.headers["x-forwarded-for"] || "").split(",").map((value) => value.trim()).filter(Boolean);
-  const ip = String(request.headers["x-real-ip"] || forwarded.at(-1) || request.socket.remoteAddress || "unknown").trim();
+  // Use the TCP peer address: client-supplied forwarding headers are not trusted for auth throttling.
+  const ip = String(request.socket.remoteAddress || "unknown").trim();
   const bucketKey = `${key}:${ip}`;
   const now = Date.now();
   const bucket = (requestBuckets.get(bucketKey) || []).filter((stamp) => now - stamp < windowMs);
