@@ -5387,3 +5387,53 @@ body {
 }
 .signature-model-frame { background: #241b25; }
 .signature-model-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 24%; }
+
+/* 2026 homepage refresh — campaign-first layout */
+.ch-campaign-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(560px,72vw,760px);overflow:hidden;background:#171016;color:#fff}
+.ch-campaign-image{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
+.ch-campaign-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(10,7,11,.88) 0%,rgba(15,8,15,.66) 42%,rgba(16,8,16,.08) 100%),linear-gradient(0deg,rgba(8,6,9,.34),transparent 42%)}
+.ch-campaign-content{width:min(720px,62%);padding:clamp(3rem,7vw,7rem) clamp(1.25rem,7vw,7rem)}
+.ch-campaign-kicker{display:flex;align-items:center;gap:.75rem;margin:0 0 1.6rem;color:rgba(255,255,255,.82);font-size:.68rem;font-weight:800;letter-spacing:.2em}
+.ch-campaign-kicker span{width:8px;height:8px;border-radius:50%;background:#f52b98}.ch-campaign-kicker i{width:36px;height:1px;background:rgba(255,255,255,.55)}
+.ch-campaign-content h1{max-width:10ch;margin:0;color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3.5rem,7.5vw,7.1rem);font-weight:400;line-height:.94;letter-spacing:-.055em}
+.ch-campaign-content h1 em{color:#ff5ab0;font-weight:400}
+.ch-campaign-content>p:not(.ch-campaign-kicker){max-width:34rem;margin:1.5rem 0 0;color:rgba(255,255,255,.83);font-size:clamp(1rem,1.35vw,1.18rem);line-height:1.8}
+.ch-campaign-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.ch-campaign-actions a{display:inline-flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:3.5rem;padding:.9rem 1.25rem;border-radius:999px;font-weight:800}
+.ch-primary-link{background:#f52b98;color:#160b12}.ch-secondary-link{border:1px solid rgba(255,255,255,.55);color:#fff;background:rgba(20,12,19,.18)}
+.ch-campaign-note{margin-top:4.3rem;color:rgba(255,255,255,.58);font-size:.6rem;font-weight:800;letter-spacing:.2em}
+.ch-campaign-index{position:absolute;right:clamp(1rem,4vw,4rem);bottom:2rem;color:rgba(255,255,255,.65);font-size:.62rem;letter-spacing:.18em}
+.site-header.luxury-nav{position:sticky;top:0;display:flex;align-items:center;gap:1.5rem;padding:.8rem clamp(1rem,4vw,3.5rem);background:rgba(255,252,253,.96);backdrop-filter:blur(18px)}
+.site-header.luxury-nav .brand img{width:2.8rem;height:2.8rem}
+.site-header.luxury-nav .brand small{display:none}
+.site-header.luxury-nav .header-actions{gap:.45rem}
+.site-header.luxury-nav .header-actions>*{min-height:2.55rem}
+.beauty-categories-editorial{padding-top:3.5rem;padding-bottom:3.5rem}
+.beauty-discovery-section{padding-top:4.5rem}
+.koko-promo-section{margin-top:2rem;margin-bottom:2rem}
+@media(max-width:760px){
+ .site-header.luxury-nav{display:grid;grid-template-columns:1fr;gap:.55rem;padding:.65rem 1rem .55rem}
+ .site-header.luxury-nav .brand{min-width:0}
+ .site-header.luxury-nav .brand img{width:2.55rem;height:2.55rem}
+ .site-header.luxury-nav .brand strong{font-size:1rem}
+ .site-header.luxury-nav .main-nav{display:flex;gap:1.15rem;width:100%;overflow-x:auto;white-space:nowrap;padding:.25rem 0 .4rem;font-size:.82rem;scrollbar-width:none}
+ .site-header.luxury-nav .main-nav::-webkit-scrollbar{display:none}
+ .site-header.luxury-nav .header-actions{display:flex;flex-wrap:nowrap;gap:.4rem;width:100%;overflow-x:auto;scrollbar-width:none}
+ .site-header.luxury-nav .header-actions>*{flex:0 0 auto;min-height:2.35rem;padding:0 .8rem;font-size:.76rem}
+ .site-header.luxury-nav .header-actions .icon-pill:nth-child(2),.site-header.luxury-nav .header-actions .theme-toggle,.site-header.luxury-nav .header-actions .login-button{display:none}
+ .site-header.luxury-nav .header-actions .cart-pill{margin-left:auto}
+ .ch-campaign-hero{min-height:620px;min-height:min(760px,calc(100svh - 120px));align-items:flex-end}
+ .ch-campaign-image{object-position:58% center}
+ .ch-campaign-shade{background:linear-gradient(0deg,rgba(10,7,11,.88) 0%,rgba(15,8,15,.56) 46%,rgba(16,8,16,.04) 100%)}
+ .ch-campaign-content{width:100%;padding:3rem 1.25rem 4.5rem}
+ .ch-campaign-content h1{max-width:9ch;font-size:clamp(3.2rem,14vw,5rem)}
+ .ch-campaign-content>p:not(.ch-campaign-kicker){max-width:27rem;font-size:.95rem;line-height:1.65}
+ .ch-campaign-kicker{font-size:.55rem;letter-spacing:.15em;margin-bottom:1rem}
+ .ch-campaign-note{margin-top:2.6rem;font-size:.52rem}
+ .ch-campaign-index{right:1.1rem;bottom:1.3rem;font-size:.52rem}
+ .beauty-categories-editorial{padding:3rem 1rem}
+ .beauty-discovery-section{padding:3.2rem 1rem}
+ .koko-promo-section{display:none}
+ .whatsapp-float{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){.ch-campaign-hero *{animation:none!important;transition:none!important}}
