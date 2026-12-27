@@ -664,6 +664,7 @@ function productImageMarkup(product, mode = "card") {
   return `
     <div class="${mode === "detail" ? "dialog-photo" : "product-photo"} real-product-frame has-image" style="--photo-color: ${safeProductColor(product.color)}">
       <img class="product-main-image" src="${imageSrc}" alt="${escapeHtml(product.name)}" loading="${mode === "card" ? "lazy" : "eager"}" decoding="async" onload="this.closest('.real-product-frame')?.classList.add('has-image');" onerror="${errorAction}" />
+      ${mode === "detail" ? '<button class="product-image-zoom" type="button" aria-label="Enlarge product image" title="Enlarge image">+</button>' : ""}
     </div>
   `;
 }
@@ -2044,8 +2045,8 @@ productGrid.addEventListener("click", (event) => {
 });
 
 productPageContent.addEventListener("click", (event) => {
-  const productImage = event.target.closest(".dialog-photo img");
-  if (productImage) { openProductImagePreview(productImage); return; }
+  const zoomButton = event.target.closest(".product-image-zoom");
+  if (zoomButton) { openProductImagePreview(zoomButton.closest(".dialog-photo")?.querySelector("img")); return; }
   const addButton = event.target.closest("[data-add]");
   const relatedButton = event.target.closest("[data-view-related]");
   if (addButton) addToCart(Number(addButton.dataset.add));
