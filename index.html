@@ -160,15 +160,19 @@
           <div class="filter-row" role="list" aria-label="Product categories" data-filters></div>
         </div>
 
-        <div class="feature-tabs" aria-label="Featured beauty edits">
-          <span>Best Sellers</span>
-          <span>Trending Now</span>
-          <span>Viral TikTok Beauty</span>
-          <span>Korean Skincare Picks</span>
-          <span>Dermatologist Recommended</span>
-          <span>Luxury Collection</span>
-          <span>Flash Deals</span>
-        </div>
+        <section class="ch-best-sellers" aria-labelledby="ch-best-sellers-title">
+          <div class="ch-best-sellers-heading">
+            <div><p class="eyebrow">THE COMMUNITY EDIT</p><h2 id="ch-best-sellers-title">Best sellers</h2><p>Popular picks from our Best Moving collection.</p></div>
+            <a href="#shop" class="ch-best-sellers-all">Shop all <span>↗</span></a>
+          </div>
+          <div class="ch-best-sellers-grid" data-best-sellers aria-live="polite">
+            <p class="ch-best-sellers-loading">Loading popular picks…</p>
+          </div>
+        </section>
+        <dialog class="ch-best-seller-dialog" data-best-seller-dialog>
+          <button class="ch-best-seller-close" type="button" data-best-seller-close aria-label="Close product details">×</button>
+          <div class="ch-best-seller-detail" data-best-seller-detail></div>
+        </dialog>
 
         <div class="product-grid" data-products></div>
         <div class="load-more-row">
@@ -536,6 +540,7 @@
     <script src="shopify-config.js?v=20260524-shopify"></script>
     <script src="catalog-data.js?v=20260521-clean-images"></script>
     <script src="script.js?v=20261228-compact"></script>
+    <script src="assets/editorial/best-sellers.js?v=20261228" defer></script>
       
     
   </body>
