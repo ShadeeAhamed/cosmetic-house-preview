@@ -92,3 +92,11 @@ test("product detail and quick-view images open a full-screen image preview from
   assert.match(styles, /object-fit:contain/);
   assert.ok(styles.includes(".product-image-zoom{position:absolute"));
 });
+
+
+test("homepage hero uses the supplied cropped beauty campaign asset", async () => {
+  const html = await read("index.html");
+  assert.match(html, /assets\/editorial\/cosmetic-house-hero\.webp/);
+  assert.doesNotMatch(html, /signature-model-glasses\.webp/);
+  await access(new URL("../assets/editorial/cosmetic-house-hero.webp", import.meta.url), constants.F_OK);
+});
