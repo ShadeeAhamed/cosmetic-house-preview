@@ -5690,3 +5690,34 @@ body {
 .category-copy span{display:inline-flex;align-items:center;gap:.3rem}
 @media(max-width:760px){.category-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.category-photo{height:clamp(150px,42vw,205px);min-height:150px}.category-photo img{padding:.55rem}.category-copy{min-height:160px}}
 @media(prefers-reduced-motion:reduce){.category-hub-card,.category-photo img{transition:none}}
+
+
+/* Second-pass responsive header correction for every storefront page. */
+@media (max-width: 760px) {
+  .site-header:not(.luxury-nav) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .55rem .8rem;
+    padding: .75rem .9rem;
+  }
+  .site-header:not(.luxury-nav) > .brand {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .site-header:not(.luxury-nav) > .main-nav {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    gap: .45rem .85rem;
+    font-size: .82rem;
+    line-height: 1.4;
+  }
+  .site-header:not(.luxury-nav) > .main-nav a {
+    white-space: nowrap;
+  }
+}
