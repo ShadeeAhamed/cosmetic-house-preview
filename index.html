@@ -49,9 +49,9 @@
 
       <nav class="main-nav" aria-label="Primary navigation" data-mega-nav>
         <a href="#top">Home</a>
-        <a href="#shop">Shop</a>
+        <a href="products.html">Shop</a>
         <a href="#beauty">Beauty</a>
-        <a href="products.html">Products</a>
+        
         <a href="#brands">Brands</a>
         <a href="#ai">Beauty AI</a>
         <a href="blog.html">Tips</a>
@@ -59,7 +59,7 @@
       </nav>
 
       <div class="header-actions">
-        <button class="icon-pill" type="button" data-focus-search aria-label="Search products">Search</button>
+        <button class="icon-pill" type="button" data-home-search aria-label="Search products">Search</button>
         <a class="icon-pill" href="wishlist.html" aria-label="Wishlist">Wishlist</a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
           <span data-theme-label>Dark</span>
@@ -121,63 +121,24 @@
           <a href="#shop" class="ch-hero-cta">Explore the collection <span>↗</span></a>
         </div>
       </section>
-      <nav class="ch-quick-categories" aria-label="Shop categories">
-        <a href="#shop" data-category-jump="Best Moving">Best sellers</a>
-        <a href="#shop" data-category-jump="Skincare">Skincare</a>
-        <a href="#shop" data-category-jump="Sunscreen">Sunscreen</a>
-        <a href="#shop" data-category-jump="Makeup">Makeup</a>
-        <a href="#shop" data-category-jump="Shampoos & Hair">Hair care</a>
-      </nav>
-      <section class="shop-section" id="shop">
-        <div class="section-heading">
-          <p class="eyebrow">Shop</p>
-          <h2>Find your next beauty favorite.</h2>
-          <p>Search by product, brand, skin goal, or category.</p>
+      <section class="home-collections" id="shop" aria-label="Featured collections">
+        <div class="home-search-strip">
+          <p>Discover your next beauty favourite.</p>
+          <a href="products.html" class="home-search-link">Search all products <span>⌕</span></a>
         </div>
-
-        <div class="shop-tools">
-          <label class="search-box">
-            <span>Search collection</span>
-            <input type="search" placeholder="Search serum, sunscreen, cleanser, brand..." data-search list="search-suggestions" />
-            <datalist id="search-suggestions">
-              <option value="The Ordinary Niacinamide"></option>
-              <option value="Beauty of Joseon sunscreen"></option>
-              <option value="CeraVe moisturizer"></option>
-              <option value="Anua serum"></option>
-              <option value="Korean skincare"></option>
-            </datalist>
-            <div class="search-suggestions-panel" data-search-suggestions hidden></div>
-          </label>
-          <label class="sort-box">
-            <span>Sort</span>
-            <select data-sort>
-              <option value="featured">Featured</option>
-              <option value="price-low">Price: low to high</option>
-              <option value="price-high">Price: high to low</option>
-              <option value="rating">Top rated</option>
-            </select>
-          </label>
-          <div class="filter-row" role="list" aria-label="Product categories" data-filters></div>
-        </div>
-
-        <section class="ch-best-sellers" aria-labelledby="ch-best-sellers-title">
-          <div class="ch-best-sellers-heading">
-            <div><p class="eyebrow">THE COMMUNITY EDIT</p><h2 id="ch-best-sellers-title">Best sellers</h2><p>Popular picks from our Best Moving collection.</p></div>
-            <a href="#shop" class="ch-best-sellers-all">Shop all <span>↗</span></a>
-          </div>
-          <div class="ch-best-sellers-grid" data-best-sellers aria-live="polite">
-            <p class="ch-best-sellers-loading">Loading popular picks…</p>
-          </div>
+        <section class="home-collection" aria-labelledby="new-arrivals-title">
+          <div class="home-collection-heading"><div><p class="eyebrow">JUST LANDED</p><h2 id="new-arrivals-title">New Arrivals</h2></div><a href="products.html" class="home-view-all">View all ↗</a></div>
+          <div class="home-collection-track" data-home-collection="new"></div>
         </section>
-        <dialog class="ch-best-seller-dialog" data-best-seller-dialog>
-          <button class="ch-best-seller-close" type="button" data-best-seller-close aria-label="Close product details">×</button>
-          <div class="ch-best-seller-detail" data-best-seller-detail></div>
-        </dialog>
-
-        <div class="product-grid" data-products></div>
-        <div class="load-more-row">
-          <button class="button secondary" type="button" data-load-more-products hidden>Show more products</button>
-        </div>
+        <section class="home-collection" aria-labelledby="best-selling-title">
+          <div class="home-collection-heading"><div><p class="eyebrow">CUSTOMER FAVOURITES</p><h2 id="best-selling-title">Best Selling</h2></div><a href="products.html#category-best-moving" class="home-view-all">View all ↗</a></div>
+          <div class="home-collection-track" data-home-collection="best"></div>
+        </section>
+        <section class="home-collection" aria-labelledby="kbeauty-title">
+          <div class="home-collection-heading"><div><p class="eyebrow">KOREAN BEAUTY EDIT</p><h2 id="kbeauty-title">Best of K-Beauty</h2></div><a href="products.html#category-best-moving" class="home-view-all">View all ↗</a></div>
+          <div class="home-collection-track" data-home-collection="kbeauty"></div>
+        </section>
+        <div class="home-browse-all"><a href="products.html">Browse all products <span>↗</span></a></div>
       </section>
       <section class="product-page" id="product-page" data-product-page hidden>
         <button class="text-button back-button" type="button" data-back-shop>Back to shop</button>
@@ -214,8 +175,8 @@
 
     <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
       <a href="#top">Home</a>
-      <a href="#shop">Shop</a>
-      <button type="button" data-focus-search>Search</button>
+      <a href="products.html">Shop</a>
+      <button type="button" data-home-search>Search</button>
       <a href="wishlist.html">Wishlist</a>
       <button type="button" data-open-cart>Bag</button>
     </nav>
@@ -540,8 +501,9 @@
     <script src="shopify-config.js?v=20260524-shopify"></script>
     <script src="catalog-data.js?v=20260521-clean-images"></script>
     <script src="script.js?v=20261228-compact"></script>
-    <script src="assets/editorial/best-sellers.js?v=20261228" defer></script>
+    
       
     
+      <script src="assets/editorial/home-collections.js?v=20261229" defer></script>
   </body>
 </html>
