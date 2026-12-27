@@ -2995,3 +2995,29 @@ document.addEventListener("error", (event) => {
   else if (/sun|spf/.test(label)) fallback = "assets/products/beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa.jpg";
   image.src = fallback;
 }, true);
+
+
+/* Isolated GitHub Pages preview safety guard: never submit live orders or contact links from this preview. */
+(()=>{
+  const isIsolatedPreview = location.hostname === "shadeeahamed.github.io" && location.pathname.startsWith("/cosmetic-house-preview");
+  if (!isIsolatedPreview) return;
+  document.documentElement.dataset.previewMode = "true";
+  document.addEventListener("submit", (event) => {
+    if (!event.target?.matches?.("[data-order-form]")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const note = document.createElement("p");
+    note.className = "preview-inline-notice";
+    note.textContent = "Preview mode: live ordering is disabled. No customer details were sent.";
+    event.target.prepend(note);
+  }, true);
+  document.querySelectorAll("[data-checkout], [data-whatsapp-checkout], [data-whatsapp-quick]").forEach((control) => {
+    if ("disabled" in control) control.disabled = true;
+    control.setAttribute("aria-disabled", "true");
+    if (control.tagName === "A") {
+      control.removeAttribute("target");
+      control.href = "#preview-disabled";
+      control.addEventListener("click", (event) => event.preventDefault());
+    }
+  });
+})();
