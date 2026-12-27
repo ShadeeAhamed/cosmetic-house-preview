@@ -381,8 +381,8 @@ function safeEqual(left, right) {
 }
 
 function allowRate(request, key, limit = 12, windowMs = 60_000) {
-  const forwarded = String(request.headers["x-forwarded-for"] || "").split(",").map((value) => value.trim()).filter(Boolean);
-  const ip = String(request.headers["x-real-ip"] || forwarded.at(-1) || request.socket.remoteAddress || "unknown").trim();
+  // Use the TCP peer address: client-supplied forwarding headers are not trusted for auth throttling.
+  const ip = String(request.socket.remoteAddress || "unknown").trim();
   const bucketKey = `${key}:${ip}`;
   const now = Date.now();
   const bucket = (requestBuckets.get(bucketKey) || []).filter((stamp) => now - stamp < windowMs);
