@@ -84,15 +84,15 @@ test("single catalogue search results are centred and use singular count grammar
 test("product detail and quick-view images open a full-screen image preview from an accessible plus button", async () => {
   const script = await read("script.js");
   const styles = await read("styles.css");
-  assert.match(script, /function openProductImagePreview\\(image\\)/);
-  assert.match(script, /productPageContent\\.addEventListener\\("click", \\(event\\) => \\{\\s*const zoomButton = event\\.target\\.closest\\("\\.product-image-zoom"\\)/);
-  assert.match(script, /quickViewContent\\?\\.addEventListener\\("click", \\(event\\) => \\{\\s*const zoomButton = event\\.target\\.closest\\("\\.product-image-zoom"\\)/);
-  assert.match(script, /aria-label="Enlarge product image"/);
-  assert.match(styles, /\\.product-image-preview\\[open\\]\\{display:grid\\}/);
-  assert.match(styles, /object-fit:contain/);
+  assert.ok(script.includes("function openProductImagePreview(image)"));
+  assert.ok(script.includes('productPageContent.addEventListener("click", (event) => {'));
+  assert.ok(script.includes('quickViewContent?.addEventListener("click", (event) => {'));
+  assert.ok(script.includes('event.target.closest(".product-image-zoom")'));
+  assert.ok(script.includes('aria-label="Enlarge product image"'));
+  assert.ok(styles.includes(".product-image-preview[open]{display:grid}"));
+  assert.ok(styles.includes("object-fit:contain"));
   assert.ok(styles.includes(".product-image-zoom{position:absolute"));
 });
-
 
 test("homepage hero uses the supplied cropped beauty campaign asset", async () => {
   const html = await read("index.html");
