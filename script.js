@@ -521,7 +521,7 @@ function kokoMarkup(_price, compact = false, context = "product") {
 
   return `
     <div class="koko-installment${compact ? " compact" : ""}${context === "cart" ? " cart" : ""}">
-      <img class="koko-logo-img" src="assets/brand/koko-logo.svg" alt="KOKO" loading="lazy" decoding="async" />
+      <span class="koko-wordmark" aria-label="KOKO">KOKO</span>
       <span>${label}</span>
     </div>
   `;
