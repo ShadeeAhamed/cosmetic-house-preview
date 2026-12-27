@@ -2978,3 +2978,20 @@ function trackWebsiteVisit() {
 function maybeOpenLoginPrompt() {
   return;
 }
+
+
+/* Graceful image recovery for preview assets that are not present in the isolated bundle. */
+document.addEventListener("error", (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || image.dataset.previewFallbackApplied) return;
+  const source = image.getAttribute("src") || "";
+  if (!source.startsWith("assets/")) return;
+  image.dataset.previewFallbackApplied = "true";
+  const label = (image.alt || image.closest(".product-card, .beauty-featured-card")?.innerText || "").toLowerCase();
+  let fallback = "assets/products/the-ordinary-niacinamide-10-zinc-1.jpg";
+  if (/hair|shampoo|conditioner/.test(label)) fallback = "assets/products/fino-premium-touch-penetrating-serum-hair-mask-hair-treatment-230g.jpg";
+  else if (/body|lotion|wash|scrub/.test(label)) fallback = "assets/products/eos-shea-better-body-lotion-pomegranate-raspberry-473ml.jpg";
+  else if (/lip|makeup|tint/.test(label)) fallback = "assets/products/peptide-lip-tint-ribbon.jpg";
+  else if (/sun|spf/.test(label)) fallback = "assets/products/beauty-of-joseon-relief-sun-rice-probiotics-spf50-pa.jpg";
+  image.src = fallback;
+}, true);
