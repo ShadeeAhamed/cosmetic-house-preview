@@ -35,7 +35,23 @@
     <link rel="preload" href="assets/editorial/signature-model-glasses.webp" as="image" fetchpriority="high" />
     <link rel="stylesheet" href="styles.css?v=20261229-srilanka-editorial" />
     <style>.preview-banner{padding:.72rem 1rem;text-align:center;background:#080808;color:#fff;border-bottom:2px solid #ff1493;font-size:.84rem;letter-spacing:.02em}.preview-banner strong{color:#ff1493}.preview-banner a{text-decoration:underline;text-underline-offset:3px;margin-left:.35rem}@media(max-width:640px){.preview-banner{font-size:.76rem;padding:.65rem .8rem}}</style>
-    </head>
+    
+    <style id="preview-mobile-header-fix">
+      @media (max-width: 760px) {
+        .site-header.luxury-nav { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.55rem .7rem; padding:.7rem .85rem; }
+        .site-header.luxury-nav .brand { grid-column:1; min-width:0; gap:.5rem; }
+        .site-header.luxury-nav .brand img { width:2.65rem; height:2.65rem; }
+        .site-header.luxury-nav .brand strong { font-size:.94rem; }
+        .site-header.luxury-nav .header-actions { grid-column:2; grid-row:1; display:flex; flex-direction:row; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.35rem; }
+        .site-header.luxury-nav .header-actions .icon-pill[aria-label="Explore customer favourites"], .site-header.luxury-nav .header-actions .theme-toggle { display:none; }
+        .site-header.luxury-nav .header-actions .icon-pill, .site-header.luxury-nav .header-actions .login-button, .site-header.luxury-nav .header-actions .cart-pill { min-height:2.25rem; padding:.48rem .68rem; font-size:.78rem; }
+        .site-header.luxury-nav .main-nav { grid-column:1/-1; grid-row:2; display:flex; flex-wrap:wrap; justify-content:flex-start; gap:.45rem .85rem; width:100%; min-width:0; font-size:.8rem; line-height:1.35; }
+        .site-header.luxury-nav .main-nav a { white-space:nowrap; }
+      }
+      @media (max-width:380px) { .site-header.luxury-nav .main-nav { gap:.4rem .65rem; font-size:.76rem; } }
+      .koko-wordmark { display:inline-flex; align-items:center; justify-content:center; min-width:3.6rem; padding:.12rem .35rem; border:1px solid #25202a; border-radius:.3rem; color:#25202a; background:#fff; font:900 .82rem/1.3 Arial,sans-serif; letter-spacing:.08em; }
+    </style>
+</head>
   <body>
     <div class="preview-banner" role="status"><strong>PREVIEW</strong> — Browsing only. Orders and payments are disabled. <a href="admin.html">Admin preview</a></div>
     <header class="site-header luxury-nav">
@@ -54,7 +70,7 @@
         
         <a href="brands.html">Brands</a>
         <a href="about.html">About</a>
-        <a href="about.html">Our story</a>
+        
         <a href="#contact">Contact</a>
       </nav>
 
@@ -166,7 +182,7 @@
           <a data-whatsapp-quick href="#" target="_blank" rel="noreferrer"><strong>WhatsApp</strong><span>Chat with Cosmetic House.lk</span></a>
           <a href="mailto:cosmetichouse.lk@gmail.com"><strong>Email</strong><span>cosmetichouse.lk@gmail.com</span></a>
           <a href="https://www.instagram.com/cosmetic_house.lk/" target="_blank" rel="noreferrer"><strong>Instagram</strong><span>@cosmetic_house.lk</span></a>
-          <a href="https://www.facebook.com/" target="_blank" rel="noreferrer"><strong>Facebook</strong><span>Cosmetic House.lk</span></a>
+          <a href="https://www.facebook.com/CosmeticHouse.lkk" target="_blank" rel="noopener noreferrer"><strong>Facebook</strong><span>Cosmetic House.lk</span></a>
         </div>
       </section>
     
@@ -208,7 +224,7 @@
           <label class="payment-choice-koko">
             <input type="radio" name="payment" value="KOKO installments" disabled />
             <span>
-              <img src="assets/brand/koko-logo.svg" alt="KOKO" width="70" height="26" loading="lazy" decoding="async" />
+              <strong class="koko-wordmark" aria-label="KOKO">KOKO</strong>
               KOKO installments <em>COMING SOON</em>
             </span>
             <small>Pay in 3 interest-free installments once KOKO checkout activation is complete.</small>
