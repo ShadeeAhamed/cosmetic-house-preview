@@ -2,7 +2,7 @@ name: Isolated preview checks
 on:
   pull_request:
   push:
-    branches: [main, "review/**", "security/**"]
+    branches: [main, "review/**", "security/**", "qa/**"]
 permissions:
   contents: read
 jobs:

@@ -1,5 +1,5 @@
 const deliveryCharge = 450;
-const whatsappNumber = "00000000000";
+const whatsappNumber = "94762245570";
 const paymentApiBase = (window.COSMETIC_HOUSE_PAYMENT_API || "").replace(/\/$/, "");
 const orderApiBase = paymentApiBase;
 const authApiBase = paymentApiBase;
@@ -2999,7 +2999,7 @@ document.addEventListener("error", (event) => {
 
 /* Isolated GitHub Pages preview safety guard: never submit live orders or contact links from this preview. */
 (()=>{
-  const isIsolatedPreview = location.hostname === "shadeeahamed.github.io" && location.pathname.startsWith("/cosmetic-house-preview");
+  const isIsolatedPreview = (location.hostname === "shadeeahamed.github.io" && location.pathname.startsWith("/cosmetic-house-preview")) || location.hostname === "preview.cosmetichouse.com.lk";
   if (!isIsolatedPreview) return;
   document.documentElement.dataset.previewMode = "true";
   document.addEventListener("submit", (event) => {
