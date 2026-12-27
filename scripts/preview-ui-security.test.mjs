@@ -18,7 +18,7 @@ test("homepage internal page links resolve to files in the preview repository", 
 });
 
 test("brand directory is included in the Pages deployment allowlist", async () => {
-  const workflow = await read("../.github/workflows/deploy-pages.yml");
+  const workflow = await read(".github/workflows/deploy-pages.yml");
   assert.match(workflow, /categories\.html brands\.html/);
 });
 
