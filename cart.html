@@ -45,7 +45,7 @@ function render(){
  const rows=[...grouped.values()];
  grid.replaceChildren(...rows.map(({product,quantity})=>{
   const article=document.createElement("article");article.className="page-card cart-preview-item";
-  const link=document.createElement("a");link.href="products/"+encodeURIComponent(product.slug);link.style.color="inherit";link.style.textDecoration="none";
+  const link=document.createElement("a");link.href="products/"+encodeURIComponent(product.slug)+"/";link.style.color="inherit";link.style.textDecoration="none";
   const img=document.createElement("img");img.src=product.image||"cosmetic-house-logo.jpeg";img.alt=product.name||"Beauty product";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="cosmetic-house-logo.jpeg";};
   const copy=document.createElement("span");copy.className="copy";
   const brand=document.createElement("small");brand.textContent=product.brand||"Cosmetic House";
