@@ -258,3 +258,23 @@ test("shop filters can combine category search brand and price range", async () 
   assert.match(browser, /function updateQueryState\(\)/);
   assert.doesNotMatch(browser, /BEST SELLER/);
 });
+
+test("legacy fallback product detail does not display unverified product claims or related-product images as a gallery", async () => {
+  const script = await read("script.js");
+  const start = script.indexOf("function renderProductPage(index)");
+  const end = script.indexOf("function selectedPaymentMethod()", start);
+  const detail = script.slice(start, end);
+  assert.match(detail, /verified product description has not yet been added/i);
+  assert.match(detail, /Ingredients are not verified/);
+  assert.match(detail, /Availability confirmed on request/);
+  assert.match(detail, /Customer reviews and ratings are not available/);
+  assert.doesNotMatch(detail, /100% authentic sourcing|Estimated delivery is usually|related\.slice/);
+  assert.match(detail, /href="cart\//);
+  assert.match(detail, /data-add=/);
+});
+
+test("legacy fallback product detail can save a product to browser favourites", async () => {
+  const script = await read("script.js");
+  assert.match(script, /data-toggle-wishlist/);
+  assert.match(script, /cosmetic-house-wishlist/);
+});
