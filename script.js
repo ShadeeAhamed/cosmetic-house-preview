@@ -521,7 +521,7 @@ function kokoMarkup(_price, compact = false, context = "product") {
 
   return `
     <div class="koko-installment${compact ? " compact" : ""}${context === "cart" ? " cart" : ""}">
-      <img class="koko-logo-img" src="assets/brand/koko-logo.svg" alt="KOKO" loading="lazy" decoding="async" />
+      <span class="koko-wordmark" aria-label="KOKO">KOKO</span>
       <span>${label}</span>
     </div>
   `;
@@ -664,6 +664,7 @@ function productImageMarkup(product, mode = "card") {
   return `
     <div class="${mode === "detail" ? "dialog-photo" : "product-photo"} real-product-frame has-image" style="--photo-color: ${safeProductColor(product.color)}">
       <img class="product-main-image" src="${imageSrc}" alt="${escapeHtml(product.name)}" loading="${mode === "card" ? "lazy" : "eager"}" decoding="async" onload="this.closest('.real-product-frame')?.classList.add('has-image');" onerror="${errorAction}" />
+      ${mode === "detail" ? '<button class="product-image-zoom" type="button" aria-label="Enlarge product image" title="Enlarge image">+</button>' : ""}
     </div>
   `;
 }
@@ -1447,6 +1448,29 @@ function toggleWishlist(index) {
   syncWishlistToCloud();
 }
 
+function openProductImagePreview(image) {
+  if (!image || !image.src) return;
+  let dialog = document.querySelector("[data-product-image-preview]");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.className = "product-image-preview";
+    dialog.dataset.productImagePreview = "";
+    dialog.setAttribute("aria-label", "Expanded product image");
+    dialog.innerHTML = '<button type="button" class="product-image-preview-close" aria-label="Close enlarged image">×</button><img alt="">';
+    document.body.append(dialog);
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog || event.target.closest(".product-image-preview-close")) dialog.close();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target.tagName === "IMG") dialog.close();
+    });
+  }
+  const previewImage = dialog.querySelector("img");
+  previewImage.src = image.currentSrc || image.src;
+  previewImage.alt = image.alt || "Product image enlarged";
+  if (!dialog.open) dialog.showModal();
+}
+
 function renderQuickView(index) {
   const product = products[index];
   const rating = productRating(product);
@@ -2021,6 +2045,8 @@ productGrid.addEventListener("click", (event) => {
 });
 
 productPageContent.addEventListener("click", (event) => {
+  const zoomButton = event.target.closest(".product-image-zoom");
+  if (zoomButton) { openProductImagePreview(zoomButton.closest(".dialog-photo")?.querySelector("img")); return; }
   const addButton = event.target.closest("[data-add]");
   const relatedButton = event.target.closest("[data-view-related]");
   if (addButton) addToCart(Number(addButton.dataset.add));
@@ -2028,6 +2054,8 @@ productPageContent.addEventListener("click", (event) => {
 });
 
 quickViewContent?.addEventListener("click", (event) => {
+  const zoomButton = event.target.closest(".product-image-zoom");
+  if (zoomButton) { openProductImagePreview(zoomButton.closest(".dialog-photo")?.querySelector("img")); return; }
   const addButton = event.target.closest("[data-add]");
   const viewButton = event.target.closest("[data-view]");
   if (addButton) addToCart(Number(addButton.dataset.add));
@@ -3011,7 +3039,7 @@ document.addEventListener("error", (event) => {
     note.textContent = "Preview mode: live ordering is disabled. No customer details were sent.";
     event.target.prepend(note);
   }, true);
-  document.querySelectorAll("[data-checkout], [data-whatsapp-checkout], [data-whatsapp-quick], [data-whatsapp-template]").forEach((control) => {
+  document.querySelectorAll("[data-checkout], [data-whatsapp-checkout], [data-whatsapp-quick]").forEach((control) => {
     if ("disabled" in control) control.disabled = true;
     control.setAttribute("aria-disabled", "true");
     if (control.tagName === "A") {

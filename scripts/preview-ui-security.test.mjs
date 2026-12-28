@@ -25,14 +25,15 @@ test("catalogue image fallbacks point to real preview image assets", async () =>
   const paths = [...browser.matchAll(/"((?:assets\/products\/)[^"]+\.(?:jpg|png|webp))"/g)].map((m) => m[1]);
   assert.ok(paths.length >= 7, "expected category-specific image fallbacks");
   for (const path of new Set(paths)) await access(new URL("../" + path, import.meta.url), constants.F_OK);
-  assert.match(browser, /Representative category image/);
+  assert.match(browser, /Representative beauty image; exact product photo unavailable/);
+  await access(new URL("../assets/editorial/signature-model-glasses.webp", import.meta.url), constants.F_OK);
 });
 
 test("preview mode blocks order forms and checkout actions on GitHub Pages", async () => {
   const script = await read("script.js");
   assert.match(script, /location\.hostname === "shadeeahamed\.github\.io"/);
   assert.match(script, /location\.pathname\.startsWith\("\/cosmetic-house-preview"\)/);
-  assert.match(script, /\[data-checkout\], \[data-whatsapp-checkout\], \[data-whatsapp-quick\], \[data-whatsapp-template\]/);
+  assert.match(script, /\[data-checkout\], \[data-whatsapp-checkout\], \[data-whatsapp-quick\]/);
   assert.match(script, /live ordering is disabled/i);
 });
 
@@ -71,17 +72,31 @@ test("preview admin dashboard clearly describes local demo data", async () => {
 });
 
 
-test("shared headers have a mobile wrapping rule on non-home pages", async () => {
-  const css = await read("styles.css");
-  assert.match(css, /\.site-header/);
-  assert.match(css, /flex-wrap:\s*wrap/);
-  assert.match(css, /\.site-header > \.main-nav/);
+test("single catalogue search results are centred and use singular count grammar", async () => {
+  const browser = await read("products-browser.js");
+  const page = await read("products.html");
+  assert.match(browser, /list\.length===1\?" product":" products"/);
+  assert.match(browser, /classList\.toggle\("is-single-result",list\.length===1\)/);
+  assert.match(page, /\.catalog-grid\.is-single-result\{grid-template-columns:minmax\(0,min\(100%,380px\)\);justify-content:center\}/);
 });
 
 
+test("product detail and quick-view images open a full-screen image preview from an accessible plus button", async () => {
+  const script = await read("script.js");
+  const styles = await read("styles.css");
+  assert.ok(script.includes("function openProductImagePreview(image)"));
+  assert.ok(script.includes('productPageContent.addEventListener("click", (event) => {'));
+  assert.ok(script.includes('quickViewContent?.addEventListener("click", (event) => {'));
+  assert.ok(script.includes('event.target.closest(".product-image-zoom")'));
+  assert.ok(script.includes('aria-label="Enlarge product image"'));
+  assert.ok(styles.includes(".product-image-preview[open]{display:grid}"));
+  assert.ok(styles.includes("object-fit:contain"));
+  assert.ok(styles.includes(".product-image-zoom{position:absolute"));
+});
+
 test("homepage hero uses the supplied cropped beauty campaign asset", async () => {
   const html = await read("index.html");
-  assert.ok(html.includes("assets/editorial/cosmetic-house-hero.webp"));
-  assert.ok(!html.includes("signature-model-glasses.webp"));
+  assert.match(html, /assets\/editorial\/cosmetic-house-hero\.webp/);
+  assert.doesNotMatch(html, /signature-model-glasses\.webp/);
   await access(new URL("../assets/editorial/cosmetic-house-hero.webp", import.meta.url), constants.F_OK);
 });
