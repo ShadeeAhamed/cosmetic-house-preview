@@ -156,7 +156,7 @@ export async function generatePreviewRoutes({ siteRoot, publicBase = "/cosmetic-
   for (const [route, source] of copiedPages) {
     let html = await readFile(path.join(siteRoot, source), "utf8");
     html = withBase(html, publicBase);
-    if (route === "shop") {
+    if (route === "shop" && !/class="preview-banner"/i.test(html)) {
       html = html.replace(/<body>/i, '<body><div class="preview-banner" role="status"><strong>PREVIEW</strong> — Browsing only. Orders and payments are disabled.</div>');
     }
     await writePage(route, html);
