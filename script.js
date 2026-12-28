@@ -2088,12 +2088,9 @@ photoList.addEventListener("click", (event) => {
 });
 
 cartItems.addEventListener("click", (event) => {
-  const remove = event.target.closest("[data-remove]");
-  const plus = event.target.closest("[data-quantity-plus]");
-  const minus = event.target.closest("[data-quantity-minus]");
-  if (remove) removeFromCart(Number(remove.dataset.remove));
-  else if (plus) showToast("Multiple quantities are not yet supported by the cart data model.", "info");
-  else if (minus) showToast("Cart quantities are currently one per line item.", "info");
+  const button = event.target.closest("[data-remove]");
+  if (!button) return;
+  removeFromCart(Number(button.dataset.remove));
 });
 
 cartRecommendations.addEventListener("click", (event) => {
