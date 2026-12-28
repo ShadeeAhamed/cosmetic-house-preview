@@ -38,8 +38,9 @@ test("preview mode blocks order forms and checkout actions on GitHub Pages", asy
   assert.match(script, /live ordering is disabled/i);
 });
 
-test("preview safety guard also protects the preview custom domain", async () => {
+test("preview safety guard remains scoped to the isolated GitHub Pages preview host", async () => {
   const script = await read("script.js");
+  assert.match(script, /location\.hostname === "shadeeahamed\.github\.io"/);
   assert.doesNotMatch(script, /location\.hostname === "preview\.cosmetichouse\.com\.lk"/);
 });
 
