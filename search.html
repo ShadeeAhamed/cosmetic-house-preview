@@ -39,4 +39,4 @@ const params=new URLSearchParams(location.search);input.value=params.get("q")||"
 function render(){const q=input.value.trim().toLowerCase();const found=items.filter(p=>[p.name,p.brand,p.category,p.type].join(" ").toLowerCase().includes(q));grid.replaceChildren(...found.slice(0,96).map(card));count.textContent=found.length+" matching products";empty.hidden=found.length>0;}
 form.addEventListener("submit",e=>{e.preventDefault();const url=new URL(location.href);if(input.value.trim())url.searchParams.set("q",input.value.trim());else url.searchParams.delete("q");history.replaceState(null,"",url);render();});
 input.addEventListener("input",render);render();
-</script></body></html>
+</script><script src="preview-theme.js"></script></body></html>
