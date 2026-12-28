@@ -15,7 +15,7 @@ test("generates unique static product, category, brand and shopping routes from 
       { name: "Example Hair Shampoo", slug: "example-hair-shampoo", brand: "TRESemme", category: "Shampoos & Hair", type: "Beauty", price: 2500, image: "assets/shampoo.jpg" },
       { name: "Example Body Lotion", slug: "example-body-lotion", brand: "Dove", category: "Body Wash", type: "Body lotion", price: 3000, image: "assets/lotion.jpg" },
     ]), "utf8");
-    for (const file of ["products.html", "search.html", "wishlist.html", "cart.html", "login.html", "contact.html", "categories.html", "brands.html"]) {
+    for (const file of ["products.html", "search.html", "wishlist.html", "cart.html", "login.html", "contact.html", "about.html", "categories.html", "brands.html"]) {
       await writeFile(path.join(root, file), "<!doctype html><html><head><title>Page</title></head><body>Preview page</body></html>", "utf8");
     }
     const result = await generatePreviewRoutes({ siteRoot: root, publicBase: "/cosmetic-house-preview" });
@@ -25,11 +25,11 @@ test("generates unique static product, category, brand and shopping routes from 
     assert.equal(result.brandRoutes, 3);
     const serumPage = await readFile(path.join(root, "products", "example-niacinamide-serum", "index.html"), "utf8");
     assert.match(serumPage, /Example Niacinamide Serum/);
-    assert.match(serumPage, /verified for this item/i);
+    assert.match(serumPage, /verified for this item/i);\n    assert.match(serumPage, /product-photo-placeholder/);\n    assert.doesNotMatch(serumPage, /cosmetic-house-logo\\.jpeg/);
     const brandPage = await readFile(path.join(root, "brands", "beauty-of-joseon", "index.html"), "utf8");
-    assert.match(brandPage, /Example Niacinamide Serum/);
+    assert.match(brandPage, /Example Niacinamide Serum/);\n    assert.match(brandPage, /id="route-search"/);\n    assert.match(brandPage, /id="route-price"/);\n    assert.match(brandPage, /id="route-sort"/);\n    assert.doesNotMatch(brandPage, /id="route-brand"/);
     const categoryPage = await readFile(path.join(root, "categories", "serums", "index.html"), "utf8");
-    assert.match(categoryPage, /Example Niacinamide Serum/);
+    assert.match(categoryPage, /Example Niacinamide Serum/);\n    assert.match(categoryPage, /id="route-brand"/);\n    assert.match(categoryPage, /id="route-price"/);\n    assert.match(categoryPage, /route-card-placeholder/);
     const sunscreenPage = await readFile(path.join(root, "categories", "sunscreen", "index.html"), "utf8");
     assert.match(sunscreenPage, /Example SPF50 Sunscreen/);
     const shopPage = await readFile(path.join(root, "shop", "index.html"), "utf8");
