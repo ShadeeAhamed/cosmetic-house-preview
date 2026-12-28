@@ -31,6 +31,7 @@ jobs:
           done
           if [ -d assets ]; then cp -R assets _site/; fi
           if [ -d products ]; then cp -R products _site/; fi
+          node scripts/generate-preview-routes.mjs _site /cosmetic-house-preview
           touch _site/.nojekyll
       - name: Upload storefront
         uses: actions/upload-pages-artifact@v3
