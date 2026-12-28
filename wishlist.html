@@ -32,8 +32,28 @@
 <a class="brand" href="index.html#top"><img src="cosmetic-house-logo.jpeg" alt="Cosmetic House LK logo"><span><strong>Cosmetic House.lk</strong><small>Premium beauty store</small></span></a>
 <nav class="main-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="products.html">Shop</a><a href="categories.html">Categories</a><a href="brands.html">Brands</a><a href="contact.html">Contact</a></nav>
 </header><main class="page-shell"><a class="page-back" href="index.html">← Back home</a><section class="page-intro"><span class="page-eyebrow">YOUR SAVED EDIT</span><h1>Favourites</h1><p>Products you have saved on this browser appear here. Your list stays on this device in preview mode.</p></section><section class="page-grid" id="saved"></section><p class="page-empty" id="empty" hidden>No favourites saved yet. Browse the shop and tap Love on products you want to keep.</p><a class="page-action" href="products.html">Explore products</a></main><footer class="site-footer"><div class="footer-brand"><a class="brand" href="index.html"><img src="cosmetic-house-logo.jpeg" alt="Cosmetic House LK logo"><span><strong>Cosmetic House.lk</strong><small>Preview environment</small></span></a></div><p class="footer-note">Isolated browsing preview. No orders, customer details or payments are submitted.</p></footer><script src="catalog-data.js"></script><script>
-const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{maximumFractionDigits:0});function card(p){const a=document.createElement("a");a.className="page-card";a.href="index.html#product/"+encodeURIComponent(p.slug);const img=document.createElement("img");img.src=p.image||"cosmetic-house-logo.jpeg";img.alt=p.name||"Beauty product";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="cosmetic-house-logo.jpeg";};const copy=document.createElement("span");copy.className="copy";const brand=document.createElement("small");brand.textContent=p.brand||"Cosmetic House";const name=document.createElement("strong");name.textContent=p.name||"Beauty product";const pprice=document.createElement("em");pprice.textContent=money(p.price);copy.append(brand,name,pprice);a.append(img,copy);return a;}
-const products=Array.isArray(window.COSMETIC_HOUSE_CATALOG)?window.COSMETIC_HOUSE_CATALOG:[],grid=document.getElementById("saved"),empty=document.getElementById("empty");
-let ids=[];try{ids=JSON.parse(localStorage.getItem("cosmetic-house-wishlist")||"[]");if(!Array.isArray(ids))ids=[];}catch{ids=[];}
-const saved=ids.map(id=>products.find(p=>p.slug===id)).filter(Boolean);grid.replaceChildren(...saved.map(card));empty.hidden=saved.length>0;
+const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{maximumFractionDigits:0});
+const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const products=Array.isArray(window.COSMETIC_HOUSE_CATALOG)?window.COSMETIC_HOUSE_CATALOG:[];
+const grid=document.getElementById("saved"),empty=document.getElementById("empty");
+function getIds(){try{const ids=JSON.parse(localStorage.getItem("cosmetic-house-wishlist")||"[]");return Array.isArray(ids)?ids:[];}catch{return [];}}
+function render(){
+ const ids=getIds();
+ const saved=ids.map(id=>products.find(p=>p.slug===id)).filter(Boolean);
+ grid.replaceChildren(...saved.map(p=>{
+  const article=document.createElement("article");article.className="page-card";
+  const link=document.createElement("a");link.href="index.html#product/"+encodeURIComponent(p.slug);link.style.color="inherit";link.style.textDecoration="none";
+  const img=document.createElement("img");img.src=p.image||"cosmetic-house-logo.jpeg";img.alt=p.name||"Beauty product";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="cosmetic-house-logo.jpeg";};
+  const copy=document.createElement("span");copy.className="copy";
+  const brand=document.createElement("small");brand.textContent=p.brand||"Cosmetic House";
+  const name=document.createElement("strong");name.textContent=p.name;
+  const price=document.createElement("em");price.textContent=money(p.price);
+  copy.append(brand,name,price);link.append(img,copy);
+  const remove=document.createElement("button");remove.type="button";remove.className="page-action";remove.textContent="Remove";remove.dataset.removeFavourite=p.slug;remove.style.margin=".65rem";
+  article.append(link,remove);return article;
+ }));
+ empty.hidden=saved.length>0;
+}
+grid.addEventListener("click",event=>{const b=event.target.closest("[data-remove-favourite]");if(!b)return;const id=b.dataset.removeFavourite;localStorage.setItem("cosmetic-house-wishlist",JSON.stringify(getIds().filter(x=>x!==id)));render();});
+render();
 </script></body></html>
