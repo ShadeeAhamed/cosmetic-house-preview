@@ -979,81 +979,42 @@ async function loadCatalogProducts() {
 
 function renderProductPage(index) {
   const product = products[index];
-  const rating = productRating(product);
-  const related = relatedProducts(product);
+  if (!product) return;
   state.currentProductIndex = index;
   persistRecentlyViewed(product);
-  const recent = recentlyViewedProducts(product);
   productPage.hidden = false;
   document.body.classList.add("product-mode");
-  history.replaceState(null, "", `#product/${product.slug}`);
+  const canonicalHref = productPageUrl(product);
+  history.replaceState(null, "", canonicalHref);
+  const exactDescription = String(product.description || "").trim();
+  const genericDescription = !exactDescription || /is listed as|adds more choice|can be paired into|supplier-approved product image slot|check the product label and suitability/i.test(exactDescription);
+  const description = genericDescription
+    ? "A verified product description has not yet been added. Please check the packaging or contact Cosmetic House for product-specific information."
+    : exactDescription;
+  const image = productImageMarkup(product, "detail");
+  const saved = state.wishlist.includes(product.slug);
   productPageContent.innerHTML = `
     <div class="product-page-photo">
-      ${productImageMarkup(product, "detail")}
-      <div class="detail-gallery" aria-label="Product gallery">
-        <button type="button" class="active"><img src="${product.image}?v=20260521c" alt="${product.name}" loading="lazy" onerror="this.onerror=null;this.src='cosmetic-house-logo.jpeg';" /></button>
-        ${related
-          .slice(0, 3)
-          .map((item) => `<button type="button" data-view-related="${products.indexOf(item)}"><img src="${safeImageSource(item.image)}?v=20260521c" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='cosmetic-house-logo.jpeg';" /></button>`)
-          .join("")}
-      </div>
-      <div class="routine-wheel" aria-label="Routine placement">
-        <span>Cleanse</span>
-        <span>Treat</span>
-        <span>Moisturize</span>
-        <span>Protect</span>
-      </div>
+      ${image}
+      <p class="image-note">Product images are representative when an exact product photo is unavailable.</p>
     </div>
     <div class="product-page-body">
-      <div>
-        <p class="eyebrow">${escapeHtml(product.brand)} / ${escapeHtml(product.category)}</p>
-        <h2>${escapeHtml(product.name)}</h2>
-        <p>${escapeHtml(product.description)}</p>
-        <p class="detail-rating">Customer reviews are not available in this preview.</p>
-            <div class="price-row">
-              <strong>${money(product.price)}</strong>
-              <span>${stockLabel(product)}</span>
-            </div>
-            ${kokoMarkup(product.price)}
-      </div>
-        <div class="detail-trust-row">
-          <span>100% authentic sourcing</span>
-          <span>Islandwide delivery</span>
-          <span>COD / bank / card ready</span>
-        </div>
+      <p class="eyebrow">${escapeHtml(product.brand || "Cosmetic House")} / ${escapeHtml(product.category || product.type || "Beauty")}</p>
+      <h2>${escapeHtml(product.name)}</h2>
+      <p>${escapeHtml(description)}</p>
+      <p class="detail-rating">Customer reviews are not available in this preview.</p>
+      <div class="price-row"><strong>${money(product.price)}</strong><span>Availability confirmed on request</span></div>
       <div class="detail-list" aria-label="Product information">
-        <details open><summary>Why you'll love it</summary><span>${escapeHtml(product.benefits.join(", "))}.</span></details>
-        <details><summary>Best for</summary><span>${escapeHtml(product.bestFor)}</span></details>
-        <details><summary>Ingredient focus</summary><span>${escapeHtml(ingredientFocus(product))}</span></details>
-        <details><summary>How to use</summary><span>${escapeHtml(product.routine)}</span></details>
-        <details><summary>Complete your routine</summary><span>${escapeHtml(product.useWith)} ${escapeHtml(pairingRecommendation(product))}</span></details>
-        <details><summary>Delivery & help</summary><span>Estimated delivery is usually 2-5 working days after confirmation, depending on city and courier flow. Patch test first and message us if you need routine matching before ordering.</span></details>
+        <details open><summary>Product information</summary><span>${escapeHtml(description)}</span></details>
+        <details><summary>Ingredients</summary><span>Ingredient details are not verified in this preview. Please refer to the product packaging.</span></details>
+        <details><summary>How to use</summary><span>Follow the directions printed on the product packaging. Product-specific instructions are not verified in this preview.</span></details>
+        <details><summary>Customer reviews</summary><span>Customer reviews and ratings are not available in this preview.</span></details>
       </div>
-      <div class="love-panel">
-        <strong>Beauty match idea</strong>
-        <p>Build a balanced routine with one focused step, one support product, and daily protection instead of adding too many actives at once.</p>
-      </div>
-      ${
-        related.length
-          ? `<div class="related-products"><strong>Complete the routine</strong><div>${related
-              .map((item) => {
-                const relatedIndex = products.indexOf(item);
-                return `<button type="button" data-view-related="${relatedIndex}">${escapeHtml(item.name)}<span>${money(item.price)}</span></button>`;
-              })
-              .join("")}</div></div>`
-          : ""
-      }
-      ${
-        recent.length
-          ? `<div class="related-products"><strong>Recently viewed</strong><div>${recent
-              .map((item) => `<button type="button" data-view-related="${products.indexOf(item)}">${escapeHtml(item.name)}<span>${money(item.price)}</span></button>`)
-              .join("")}</div></div>`
-          : ""
-      }
-      <a class="button secondary" href="${whatsAppUrl(`Hi Cosmetic House.lk, I want help with ${product.name}. My skin type/concern is: `)}" target="_blank" rel="noreferrer">Ask on WhatsApp</a>
+      <p class="preview-inline-notice">PREVIEW — Browsing only. Orders and payments are disabled. KOKO payments are coming soon and are not available in this preview.</p>
       <div class="product-page-cta">
-        <button class="button primary" type="button" data-add="${index}">Add to cart</button>
-        <a class="button secondary" href="${whatsAppUrl(`Hi Cosmetic House.lk, quick order for ${product.name}. Please confirm availability and final price.`)}" target="_blank" rel="noreferrer">WhatsApp order</a>
+        <button class="button primary" type="button" data-add="${index}">Add to bag</button>
+        <button class="button secondary" type="button" data-toggle-wishlist="${escapeHtml(product.slug)}">${saved ? "Saved to favourites" : "Add to favourites"}</button>
+        <a class="button secondary" href="cart/">View bag</a>
       </div>
     </div>
   `;
