@@ -266,7 +266,7 @@ test("legacy fallback product detail does not display unverified product claims 
   const end = script.indexOf("function selectedPaymentMethod()", start);
   const detail = script.slice(start, end);
   assert.match(detail, /verified product description has not yet been added/i);
-  assert.match(detail, /Ingredients are not verified/);
+  assert.match(detail, /Ingredient details are not verified/);
   assert.match(detail, /Availability confirmed on request/);
   assert.match(detail, /Customer reviews and ratings are not available/);
   assert.doesNotMatch(detail, /100% authentic sourcing|Estimated delivery is usually|related\.slice/);
