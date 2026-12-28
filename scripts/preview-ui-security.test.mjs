@@ -215,3 +215,34 @@ test("preview cart persists slugs between pages", async () => {
   assert.match(script, /localStorage\.getItem\("cosmetic-house-cart"/);
   assert.match(script, /localStorage\.setItem\("cosmetic-house-cart"/);
 });
+
+test("cart drawer supports real quantity increments, decrements and removal by slug", async () => {
+  const script = await read("script.js");
+  assert.match(script, /function changeCartQuantity\(slug, delta\)/);
+  assert.match(script, /data-quantity-plus/);
+  assert.match(script, /data-quantity-minus/);
+  assert.match(script, /data-remove-slug/);
+  assert.match(script, /groupedItems\.map/);
+  assert.match(script, /product\.price \* quantity/);
+});
+
+test("cart preview page supports quantity controls and recalculates subtotal", async () => {
+  const page = await read("cart.html");
+  assert.match(page, /data-plus/);
+  assert.match(page, /data-minus/);
+  assert.match(page, /data-remove/);
+  assert.match(page, /Basket subtotal/);
+  assert.match(page, /localStorage\.setItem\("cosmetic-house-cart"/);
+});
+
+test("favourites page supports removing saved products", async () => {
+  const page = await read("wishlist.html");
+  assert.match(page, /data-remove-favourite/);
+  assert.match(page, /localStorage\.setItem\("cosmetic-house-wishlist"/);
+});
+
+test("product merchandising badges do not make unsupported popularity claims", async () => {
+  const script = await read("script.js");
+  assert.match(script, /function productTag\(product\) \{\s*return String\(product\.category \|\| product\.type \|\| "Beauty"\);/);
+  assert.doesNotMatch(script, /Customer Favorite|Trending|Hot Selling|Luxury Pick/);
+});
