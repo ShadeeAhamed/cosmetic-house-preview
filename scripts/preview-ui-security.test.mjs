@@ -21,13 +21,15 @@ test("brand directory is included in the Pages deployment allowlist", async () =
   assert.match(workflow, /categories\.html brands\.html/);
 });
 
-test("catalogue image fallbacks point to real preview image assets", async () => {
+test("catalogue never substitutes unrelated product photos", async () => {
   const browser = await read("products-browser.js");
-  const paths = [...browser.matchAll(/"((?:assets\/products\/)[^"]+\.(?:jpg|png|webp))"/g)].map((m) => m[1]);
-  assert.ok(paths.length >= 7, "expected category-specific image fallbacks");
-  for (const path of new Set(paths)) await access(new URL("../" + path, import.meta.url), constants.F_OK);
-  assert.match(browser, /Representative beauty image; exact product photo unavailable/);
-  await access(new URL("../assets/editorial/signature-model-glasses.webp", import.meta.url), constants.F_OK);
+  const generator = await read("scripts/generate-preview-routes.mjs");
+  assert.doesNotMatch(browser, /fallbackImages|fallbackFor/);
+  assert.match(browser, /catalog-image-placeholder/);
+  assert.match(generator, /availableImages/);
+  assert.match(generator, /route-card-placeholder/);
+  assert.match(generator, /product-photo-placeholder/);
+  assert.match(generator, /Exact product photo is not available/);
 });
 
 test("preview mode blocks order forms and checkout actions on GitHub Pages", async () => {
