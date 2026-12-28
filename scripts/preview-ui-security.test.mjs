@@ -141,3 +141,38 @@ test("product detail information uses accessible expandable sections", async () 
   assert.match(styles, /\.detail-list details/);
   assert.match(styles, /\.detail-list summary::after/);
 });
+
+
+test("preview navigation separates search, favourites, login, and contact destinations", async () => {
+  const html = await read("index.html");
+  assert.match(html, /href="search\.html"/);
+  assert.match(html, /href="wishlist\.html"/);
+  assert.match(html, /href="login\.html"/);
+  assert.match(html, /href="contact\.html"/);
+  assert.doesNotMatch(html, /Favourites<\/a>[^<]*<\/nav>/);
+});
+
+test("homepage collection product cards open their matching product detail hash", async () => {
+  const collections = await read("assets/editorial/home-collections.js");
+  assert.match(collections, /index\.html#product\//);
+  assert.doesNotMatch(collections, /products\.html\?q=/);
+});
+
+test("preview Pages bundle does not publish the old custom-domain CNAME", async () => {
+  const workflow = await read(".github/workflows/deploy-pages.yml");
+  assert.doesNotMatch(workflow, /robots\.txt CNAME/);
+});
+
+test("product cards and details do not invent review ratings or stock status", async () => {
+  const script = await read("script.js");
+  assert.match(script, /function productRating\(_product\) \{\s*return null;/);
+  assert.match(script, /Availability confirmed on request/);
+  assert.doesNotMatch(script, /seed % 11 === 0/);
+  assert.doesNotMatch(script, /return "Limited Stock"/);
+});
+
+test("WhatsApp links are not enabled as preview order channels", async () => {
+  const script = await read("script.js");
+  assert.match(script, /data-whatsapp-quick/);
+  assert.match(script, /aria-disabled/);
+});
