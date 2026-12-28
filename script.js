@@ -1312,7 +1312,7 @@ function sophiaProductsFor(question, limit = 5) {
     .filter((product) => !budget || product.price <= budget)
     .map((product) => ({ product, score: scoreProductForSophia(product, terms) }))
     .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || Number(productRating(b.product).rating) - Number(productRating(a.product).rating) || a.product.price - b.product.price)
+    .sort((a, b) => b.score - a.score || a.product.price - b.product.price)
     .slice(0, limit)
     .map((item) => item.product);
 }
