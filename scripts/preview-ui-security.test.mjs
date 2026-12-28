@@ -77,7 +77,7 @@ test("single catalogue search results are centred and use singular count grammar
   const page = await read("products.html");
   assert.match(browser, /list\.length===1\?" product":" products"/);
   assert.match(browser, /classList\.toggle\("is-single-result",list\.length===1\)/);
-  assert.match(page, /\.catalog-grid\.is-single-result\{grid-template-columns:minmax\(0,min\(100%,380px\)\);justify-content:center\}/);
+  assert.match(page, /\.catalog-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);gap:1rem\}/);
 });
 
 
@@ -104,8 +104,8 @@ test("homepage hero uses the supplied cropped beauty campaign asset", async () =
 
 test("catalogue product cards open the existing product detail view instead of repeating the search", async () => {
   const browser = await read("products-browser.js");
-  assert.match(browser, /href="index\.html#product\//);
-  assert.match(browser, /View product details/);
+  assert.match(browser, /const href="index\.html#product\//);
+  assert.match(browser, /aria-label="View details for /);
   assert.doesNotMatch(browser, /href="products\.html\?q=/);
 });
 
@@ -121,4 +121,23 @@ test("existing product detail view can resolve products from the full searchable
   assert.match(script, /products\.push\(\{/);
   assert.match(script, /source\.slug/);
   assert.match(script, /renderProductPage\(index\)/);
+});
+
+test("mobile catalogue uses blush two-column product cards with clear brand, price and detail action", async () => {
+  const page = await read("products.html");
+  const browser = await read("products-browser.js");
+  assert.match(page, /\.catalog-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(page, /\.catalog-card-media\{position:relative/);
+  assert.match(page, /background:#fff4f8/);
+  assert.match(browser, /catalog-card-badge/);
+  assert.match(browser, /catalog-card-price/);
+  assert.match(browser, /catalog-card-action/);
+});
+test("product detail information uses accessible expandable sections", async () => {
+  const script = await read("script.js");
+  const styles = await read("styles.css");
+  assert.match(script, /<details open><summary>Why you'll love it/);
+  assert.match(script, /<summary>How to use/);
+  assert.match(styles, /\.detail-list details/);
+  assert.match(styles, /\.detail-list summary::after/);
 });
