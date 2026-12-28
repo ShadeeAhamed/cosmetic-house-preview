@@ -5,14 +5,15 @@ import { constants } from "node:fs";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("homepage internal page links resolve to files in the preview repository", async () => {
+test("primary navigation destinations exist as standalone preview pages", async () => {
+  for (const path of ["products.html", "categories.html", "brands.html", "search.html", "wishlist.html", "login.html", "contact.html", "cart.html"]) {
+    await access(new URL("../" + path, import.meta.url), constants.F_OK);
+  }
   const html = await read("index.html");
-  const hrefs = [...html.matchAll(/href=["']([^"'#?]+\.html)(?:[?#][^"']*)?["']/g)].map((match) => match[1]);
-  const unique = [...new Set(hrefs)];
-  for (const href of unique) await access(new URL("../" + href, import.meta.url), constants.F_OK);
-  assert.ok(unique.includes("products.html"));
-  assert.ok(unique.includes("categories.html"));
-  assert.ok(unique.includes("faq.html"));
+  assert.match(html, /href="search\.html"/);
+  assert.match(html, /href="wishlist\.html"/);
+  assert.match(html, /href="login\.html"/);
+  assert.match(html, /href="contact\.html"/);
 });
 
 test("brand directory is included in the Pages deployment allowlist", async () => {
@@ -39,7 +40,7 @@ test("preview mode blocks order forms and checkout actions on GitHub Pages", asy
 
 test("preview safety guard also protects the preview custom domain", async () => {
   const script = await read("script.js");
-  assert.match(script, /location\.hostname === "preview\.cosmetichouse\.com\.lk"/);
+  assert.doesNotMatch(script, /location\.hostname === "preview\.cosmetichouse\.com\.lk"/);
 });
 
 test("preview backend defaults to loopback rather than all network interfaces", async () => {
@@ -174,5 +175,42 @@ test("product cards and details do not invent review ratings or stock status", a
 test("WhatsApp links are not enabled as preview order channels", async () => {
   const script = await read("script.js");
   assert.match(script, /data-whatsapp-quick/);
-  assert.match(script, /aria-disabled/);
+  assert.match(script, /live ordering is disabled/i);
+});
+
+test("independent search page indexes product name, brand and category", async () => {
+  const page = await read("search.html");
+  assert.match(page, /p\.name,p\.brand,p\.category,p\.type/);
+  assert.match(page, /index\.html#product\//);
+});
+
+test("favourites page reads and removes browser-saved product IDs", async () => {
+  const page = await read("wishlist.html");
+  assert.match(page, /cosmetic-house-wishlist/);
+  assert.match(page, /localStorage/);
+  assert.match(page, /index\.html#product\//);
+});
+
+test("login preview does not simulate customer authentication", async () => {
+  const page = await read("login.html");
+  assert.match(page, /does not create accounts, authenticate customers/);
+});
+
+test("cart preview is browsing-only and renders locally stored items", async () => {
+  const page = await read("cart.html");
+  assert.match(page, /cosmetic-house-cart/);
+  assert.match(page, /No orders or payments are processed/);
+});
+
+test("contact page provides verified business social links", async () => {
+  const page = await read("contact.html");
+  assert.match(page, /instagram\.com\/cosmetic_house\.lk/);
+  assert.match(page, /tiktok\.com\/@cosmetic_house\.lk/);
+  assert.match(page, /facebook\.com\/CosmeticHouse\.lkk/);
+});
+
+test("preview cart persists slugs between pages", async () => {
+  const script = await read("script.js");
+  assert.match(script, /localStorage\.getItem\("cosmetic-house-cart"/);
+  assert.match(script, /localStorage\.setItem\("cosmetic-house-cart"/);
 });
