@@ -1,9 +1,9 @@
 (() => {
  "use strict";
  const items=Array.isArray(window.COSMETIC_HOUSE_CATALOG)?window.COSMETIC_HOUSE_CATALOG:[];
- const grid=document.getElementById("catalog-grid"),form=document.getElementById("catalog-search"),query=document.getElementById("catalog-query"),cats=document.getElementById("catalog-categories"),count=document.getElementById("catalog-count"),empty=document.getElementById("catalog-empty"),sort=document.getElementById("catalog-sort");
- if(!grid||!form||!query||!cats||!count||!empty||!sort)return;
- const params=new URLSearchParams(location.search);let activeCategory=params.get("category")||"All products";query.value=params.get("q")||"";
+ const grid=document.getElementById("catalog-grid"),form=document.getElementById("catalog-search"),query=document.getElementById("catalog-query"),cats=document.getElementById("catalog-categories"),count=document.getElementById("catalog-count"),empty=document.getElementById("catalog-empty"),sort=document.getElementById("catalog-sort"),brandFilter=document.getElementById("catalog-brand"),priceFilter=document.getElementById("catalog-price");
+ if(!grid||!form||!query||!cats||!count||!empty||!sort||!brandFilter||!priceFilter)return;
+ const params=new URLSearchParams(location.search);let activeCategory=params.get("category")||"All products";query.value=params.get("q")||"";brandFilter.value=params.get("brand")||"";priceFilter.value=params.get("price")||"";sort.value=params.get("sort")||"featured";
  const categoryAliases={"Skincare":"skincare","Hair care":"hair-care","Body care":"body-care","Sunscreen":"sunscreen","Cleansers":"cleansers","Serums":"serums","Moisturizers":"moisturizers","Makeup":"makeup","Korean beauty":"korean-beauty"};
  const koreanBrands=["Anua","Beauty of Joseon","COSRX","Medicube","Torriden","Round Lab","SKIN1004","Laneige","Innisfree","Some By Mi","AXIS-Y","Numbuzin","Celimax","Dr. Althea","TIRTIR","Biodance","K Secret","Mary & May"];
  const links=["All products","Best sellers","Skincare","Sunscreen","Cleansers","Serums","Moisturizers","Makeup","Hair care","Body care","Korean beauty"];
@@ -32,7 +32,33 @@
   if(slug==="skincare")return (!hair&&!body&&!makeup)&&/(serum|ampoule|essence|toner|cleanser|face wash|facial|sunscreen|spf|moistur|cream|mask|retinol|niacinamide|eye care|peel|exfoliat)/.test(text);
   return false;
 }
- function renderCategories(){cats.innerHTML=links.map(c=>'<a href="'+(c==="All products"?"products.html":"products.html?category="+encodeURIComponent(c))+'" '+(c===activeCategory?'aria-current="true"':'')+'>'+esc(c)+'</a>').join("");}
+
+ function renderCategories(){
+  cats.innerHTML=links.map(c=>'<a href="'+(c==="All products"?"products.html":"products.html?category="+encodeURIComponent(c))+'" '+(c===activeCategory?'aria-current="true"':'')+'>'+esc(c)+'</a>').join("");
+ }
+ function renderBrandOptions(){
+  const selected=String(brandFilter.value||"").toLowerCase().trim();
+  const names=[...new Map(items.filter(p=>p.brand).map(p=>[norm(p.brand),String(p.brand).trim()])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  brandFilter.innerHTML='<option value="">All brands</option>'+names.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join("");
+  brandFilter.value=names.some(([value])=>value===selected)?selected:"";
+ }
+ function matchesPrice(price){
+  const value=Number(price)||0,range=priceFilter.value;
+  if(range==="under5000")return value<5000;
+  if(range==="5000to10000")return value>=5000&&value<=10000;
+  if(range==="over10000")return value>10000;
+  return true;
+ }
+ function updateQueryState(){
+  const next=new URLSearchParams();
+  if(activeCategory!=="All products")next.set("category",activeCategory);
+  if(query.value.trim())next.set("q",query.value.trim());
+  if(brandFilter.value)next.set("brand",brandFilter.value);
+  if(priceFilter.value)next.set("price",priceFilter.value);
+  if(sort.value!=="featured")next.set("sort",sort.value);
+  const suffix=next.toString();
+  history.replaceState(null,"",location.pathname+(suffix?"?"+suffix:""));
+ }
  function attachImageFallbacks(list){grid.querySelectorAll("img[data-product-image]").forEach((img,index)=>{img.addEventListener("error",()=>{const p=list[index],fallback=fallbackFor(p),url=new URL(fallback,location.href).href;if(img.dataset.fallbackApplied!=="true"&&img.src!==url){img.dataset.fallbackApplied="true";img.src=fallback;img.alt="Representative beauty image; exact product photo unavailable for "+(p.name||"this item");img.title="Representative beauty image; exact product photo is unavailable in this preview.";img.classList.add("catalog-image-fallback");}else if(!img.src.endsWith("/cosmetic-house-logo.jpeg")){img.src="cosmetic-house-logo.jpeg";img.alt="Cosmetic House logo";img.classList.add("catalog-image-fallback");}});if(img.complete&&img.naturalWidth===0)img.dispatchEvent(new Event("error"));});}
  function render(){
   const q=norm(query.value);
