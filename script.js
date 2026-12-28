@@ -345,7 +345,7 @@ const state = {
   brand: "",
   search: "",
   sort: "featured",
-  cart: [],
+  cart: (() => { try { const saved = JSON.parse(localStorage.getItem("cosmetic-house-cart") || "[]"); return Array.isArray(saved) ? saved.map(item => { const found = (window.COSMETIC_HOUSE_CATALOG || []).find(p => p.slug === item.slug); return found || item; }) : []; } catch { return []; } })(),
   wishlist: [],
   visibleCount: 10,
   recentlyViewed: [],
@@ -1075,6 +1075,7 @@ function renderCart() {
   const orderId = state.currentOrderId || createOrderId();
   state.currentOrderId = orderId;
 
+  localStorage.setItem("cosmetic-house-cart", JSON.stringify(state.cart.map(product => ({ slug: product.slug }))));
   cartCount.textContent = state.cart.length;
   subtotalEl.textContent = money(subtotal);
   totalEl.textContent = money(total);
@@ -1527,6 +1528,7 @@ function closeCart() {
 
 function addToCart(index) {
   state.cart.push(products[index]);
+  localStorage.setItem("cosmetic-house-cart", JSON.stringify(state.cart.map(product => ({ slug: product.slug }))));
   showToast(`${products[index].name} added to cart`);
   openCart();
   syncCartToCloud();
@@ -1534,6 +1536,7 @@ function addToCart(index) {
 
 function removeFromCart(index) {
   state.cart.splice(index, 1);
+  localStorage.setItem("cosmetic-house-cart", JSON.stringify(state.cart.map(product => ({ slug: product.slug }))));
   renderCart();
   syncCartToCloud();
 }
