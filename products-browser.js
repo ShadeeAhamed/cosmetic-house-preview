@@ -7,10 +7,8 @@
  const categoryAliases={"Skincare":"skincare","Hair care":"hair-care","Body care":"body-care","Sunscreen":"sunscreen","Cleansers":"cleansers","Serums":"serums","Moisturizers":"moisturizers","Makeup":"makeup","Korean beauty":"korean-beauty"};
  const koreanBrands=["Anua","Beauty of Joseon","COSRX","Medicube","Torriden","Round Lab","SKIN1004","Laneige","Innisfree","Some By Mi","AXIS-Y","Numbuzin","Celimax","Dr. Althea","TIRTIR","Biodance","K Secret","Mary & May"];
  const links=["All products","Best sellers","Skincare","Sunscreen","Cleansers","Serums","Moisturizers","Makeup","Hair care","Body care","Korean beauty"];
- const fallbackImages={"sunscreen":"assets/editorial/signature-model-glasses.webp","cleansers":"assets/products/cosrx-low-ph-good-morning-gel-cleanser.jpg","serums":"assets/products/the-ordinary-niacinamide-10-zinc-1.jpg","moisturizers":"assets/products/cerave-moisturizing-cream-340g.jpg","makeup":"assets/products/mac-m-a-c-sculpt-glow-duo-highlight-contour-palette.jpg","hair":"assets/products/fino-premium-touch-penetrating-serum-hair-mask-hair-treatment-230g.jpg","body":"assets/products/eos-shea-better-body-lotion-pomegranate-raspberry-473ml.jpg","default":"assets/products/beauty-of-joseon-glow-serum-propolis-niacinamide.jpg"};
  const norm=v=>String(v||"").toLowerCase().trim();
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function fallbackFor(p){const s=norm([p.category,p.type,p.brand].join(" "));if(/sun|spf/.test(s))return fallbackImages.sunscreen;if(/clean|wash/.test(s))return fallbackImages.cleansers;if(/hair|shampoo|conditioner/.test(s))return fallbackImages.hair;if(/body|lotion|soap/.test(s))return fallbackImages.body;if(/makeup|lip|foundation|palette/.test(s))return fallbackImages.makeup;if(/moistur|cream|mask/.test(s))return fallbackImages.moisturizers;if(/serum|ampoule|toner/.test(s))return fallbackImages.serums;return fallbackImages.default;}
  function categoryMatch(p){
   if(activeCategory==="All products")return true;
   if(activeCategory==="Best sellers")return norm(p.category)==="best moving";
@@ -59,7 +57,23 @@
   const suffix=next.toString();
   history.replaceState(null,"",location.pathname+(suffix?"?"+suffix:""));
  }
- function attachImageFallbacks(list){grid.querySelectorAll("img[data-product-image]").forEach((img,index)=>{img.addEventListener("error",()=>{const p=list[index],fallback=fallbackFor(p),url=new URL(fallback,location.href).href;if(img.dataset.fallbackApplied!=="true"&&img.src!==url){img.dataset.fallbackApplied="true";img.src=fallback;img.alt="Representative beauty image; exact product photo unavailable for "+(p.name||"this item");img.title="Representative beauty image; exact product photo is unavailable in this preview.";img.classList.add("catalog-image-fallback");}else if(!img.src.endsWith("/cosmetic-house-logo.jpeg")){img.src="cosmetic-house-logo.jpeg";img.alt="Cosmetic House logo";img.classList.add("catalog-image-fallback");}});if(img.complete&&img.naturalWidth===0)img.dispatchEvent(new Event("error"));});}
+ function attachImageFallbacks(list){
+  grid.querySelectorAll("img[data-product-image]").forEach((img,index)=>{
+    const product=list[index];
+    const showPlaceholder=()=>{
+      const node=document.createElement("div");
+      node.className="catalog-image-placeholder";
+      node.setAttribute("role","img");
+      node.setAttribute("aria-label","Exact product photo unavailable for "+(product?.name||"this item"));
+      const label=document.createElement("span");
+      label.textContent="Photo unavailable in preview";
+      node.append(label);
+      img.replaceWith(node);
+    };
+    img.addEventListener("error",showPlaceholder,{once:true});
+    if(img.complete&&img.naturalWidth===0)showPlaceholder();
+  });
+ }
  function render(){
   const q=norm(query.value);
   let list=items.filter(p=>categoryMatch(p)&&(!q||[p.name,p.brand,p.category,p.type,p.description].some(v=>norm(v).includes(q)))&&(!brandFilter.value||norm(p.brand)===brandFilter.value)&&matchesPrice(p.price));
@@ -76,7 +90,7 @@
    return '<article class="catalog-card">'+
     '<a class="catalog-card-media" href="'+href+'" aria-label="View '+esc(p.name)+'">'+
      (badge?'<span class="catalog-card-badge">'+esc(badge)+'</span>':"")+
-     '<img loading="lazy" src="'+esc(p.image||"cosmetic-house-logo.jpeg")+'" alt="'+esc(p.name)+'" data-product-image>'+
+     (p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'" data-product-image>':'<div class="catalog-image-placeholder" role="img" aria-label="Exact product photo unavailable"><span>Photo unavailable in preview</span></div>')+
     '</a>'+
     '<div class="catalog-card-copy">'+
      '<span class="catalog-card-brand">'+esc(p.brand||"Cosmetic House")+'</span>'+
