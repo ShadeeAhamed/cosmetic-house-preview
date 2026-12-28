@@ -100,3 +100,17 @@ test("homepage hero uses the supplied cropped beauty campaign asset", async () =
   assert.doesNotMatch(html, /signature-model-glasses\.webp/);
   await access(new URL("../assets/editorial/cosmetic-house-hero.webp", import.meta.url), constants.F_OK);
 });
+
+
+test("catalogue product cards open the existing product detail view instead of repeating the search", async () => {
+  const browser = await read("products-browser.js");
+  assert.match(browser, /href="index\.html#product\//);
+  assert.match(browser, /View product details/);
+  assert.doesNotMatch(browser, /href="products\.html\?q=/);
+});
+
+test("catalogue category navigation hides the scrollbar while remaining horizontally scrollable", async () => {
+  const page = await read("products.html");
+  assert.match(page, /\.catalog-categories::-webkit-scrollbar\{display:none\}/);
+  assert.match(page, /overscroll-behavior-x:contain/);
+});
