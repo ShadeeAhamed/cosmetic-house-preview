@@ -134,7 +134,7 @@ function routeHeader() {
 function pageShell(title, description, body, publicBase) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)} | Cosmetic House.lk</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="noindex,nofollow">
-<base href="${publicBase}/"><style>${css}</style></head><body>${routeHeader()}${body}<footer class="route-footer">Cosmetic House.lk · Isolated browsing preview · Orders and payments are disabled.</footer></body></html>`;
+<base href="${publicBase}/"><style>${css}</style></head><body>${routeHeader()}${body}<footer class="route-footer">Cosmetic House.lk · Isolated browsing preview · Orders and payments are disabled.</footer><script src="${publicBase}/preview-theme.js"></script></body></html>`;
 }
 
 export async function generatePreviewRoutes({ siteRoot, publicBase = "/cosmetic-house-preview" }) {
