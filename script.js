@@ -748,7 +748,7 @@ function filteredProducts() {
   return filtered.sort((a, b) => {
     if (state.sort === "price-low") return a.price - b.price;
     if (state.sort === "price-high") return b.price - a.price;
-    if (state.sort === "rating") return Number(productRating(b).rating) - Number(productRating(a).rating);
+    if (state.sort === "rating") return products.indexOf(a) - products.indexOf(b);
     return products.indexOf(a) - products.indexOf(b);
   });
 }
@@ -758,12 +758,7 @@ function productRating(_product) {
 }
 
 function productTag(product) {
-  const text = productText(product);
-  if (product.category === "Best Moving") return "Hot Selling";
-  if (/tiktok|viral|rhode|anua|beauty of joseon|cosrx|skin1004/.test(text)) return "Trending";
-  if (product.price > 9000) return "Luxury Pick";
-  if (/sunscreen|spf/.test(text)) return "Daily Essential";
-  return "Customer Favorite";
+  return String(product.category || product.type || "Beauty");
 }
 
 function stockLabel(_product) {
@@ -1086,26 +1081,32 @@ function renderCart() {
   if (orderStatusPanel && !orderStatusPanel.dataset.persist) orderStatusPanel.hidden = true;
   if (cancelReasonBox) cancelReasonBox.hidden = true;
 
-  cartItems.innerHTML = state.cart.length
-    ? state.cart
-        .map(
-          (product, index) => `
-            <div class="cart-item">
-              <div>
-                <strong>${escapeHtml(product.name)}</strong>
-                <small>${money(product.price)}</small>
-              </div>
-              <button type="button" data-remove="${index}">Remove</button>
-            </div>
-          `,
-        )
-        .join("")
+
+  const groupedItems = [...new Map(state.cart.map(product => [product.slug, {
+    product,
+    quantity: state.cart.filter(item => item.slug === product.slug).length,
+  }])).values()];
+  cartItems.innerHTML = groupedItems.length
+    ? groupedItems.map(({ product, quantity }) => `
+        <div class="cart-item" data-cart-slug="${escapeHtml(product.slug)}">
+          <div>
+            <strong>${escapeHtml(product.name)}</strong>
+            <small>${money(product.price)} each</small>
+          </div>
+          <div class="cart-item-quantity" aria-label="Quantity controls">
+            <button type="button" data-quantity-minus="${escapeHtml(product.slug)}" aria-label="Decrease quantity">−</button>
+            <span aria-live="polite">${quantity}</span>
+            <button type="button" data-quantity-plus="${escapeHtml(product.slug)}" aria-label="Increase quantity">+</button>
+          </div>
+          <strong>${money(product.price * quantity)}</strong>
+          <button type="button" data-remove-slug="${escapeHtml(product.slug)}">Remove</button>
+        </div>`).join("")
     : `<p class="cart-note">Add products to prepare an order request.</p>`;
 
   renderCartRecommendations();
 
   const payment = selectedPaymentMethod();
-  const orderItems = state.cart.map((product) => `- ${product.name}: ${money(product.price)}`).join("\n") || "- Product name";
+  const orderItems = groupedItems.map(({ product, quantity }) => `- ${product.name} x ${quantity}: ${money(product.price * quantity)}`).join("\n") || "- Product name";
   const message = `Hi Cosmetic House.lk, I want to order.\nOrder ID: ${orderId}\n${orderItems}\n\nDelivery: ${money(deliveryCharge)}\nTotal: ${money(total)}\nPayment method: ${payment}\n${ownerConfirmationNote()}`;
   if (whatsAppCheckoutLink) whatsAppCheckoutLink.href = whatsAppUrl(message);
   if (orderIdPreview) orderIdPreview.textContent = orderId;
@@ -1526,17 +1527,45 @@ function closeCart() {
   cartDrawer.setAttribute("aria-hidden", "true");
 }
 
-function addToCart(index) {
-  state.cart.push(products[index]);
+function persistLocalCart() {
   localStorage.setItem("cosmetic-house-cart", JSON.stringify(state.cart.map(product => ({ slug: product.slug }))));
-  showToast(`${products[index].name} added to cart`);
+}
+
+function addToCart(index) {
+  const product = products[index];
+  if (!product) return;
+  state.cart.push(product);
+  persistLocalCart();
+  renderCart();
+  showToast(`${product.name} added to cart`);
   openCart();
   syncCartToCloud();
 }
 
 function removeFromCart(index) {
   state.cart.splice(index, 1);
-  localStorage.setItem("cosmetic-house-cart", JSON.stringify(state.cart.map(product => ({ slug: product.slug }))));
+  persistLocalCart();
+  renderCart();
+  syncCartToCloud();
+}
+
+function changeCartQuantity(slug, delta) {
+  const product = products.find(item => item.slug === slug);
+  if (!product) return;
+  const currentQuantity = state.cart.filter(item => item.slug === slug).length;
+  if (delta > 0 && currentQuantity < 99) state.cart.push(product);
+  if (delta < 0 && currentQuantity > 1) {
+    const index = state.cart.findIndex(item => item.slug === slug);
+    if (index >= 0) state.cart.splice(index, 1);
+  }
+  persistLocalCart();
+  renderCart();
+  syncCartToCloud();
+}
+
+function removeCartProduct(slug) {
+  state.cart = state.cart.filter(item => item.slug !== slug);
+  persistLocalCart();
   renderCart();
   syncCartToCloud();
 }
@@ -2088,9 +2117,12 @@ photoList.addEventListener("click", (event) => {
 });
 
 cartItems.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-remove]");
-  if (!button) return;
-  removeFromCart(Number(button.dataset.remove));
+  const plus = event.target.closest("[data-quantity-plus]");
+  const minus = event.target.closest("[data-quantity-minus]");
+  const remove = event.target.closest("[data-remove-slug]");
+  if (plus) changeCartQuantity(plus.dataset.quantityPlus, 1);
+  else if (minus) changeCartQuantity(minus.dataset.quantityMinus, -1);
+  else if (remove) removeCartProduct(remove.dataset.removeSlug);
 });
 
 cartRecommendations.addEventListener("click", (event) => {
