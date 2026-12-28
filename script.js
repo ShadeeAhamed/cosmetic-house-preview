@@ -1497,8 +1497,31 @@ function renderQuickView(index) {
 function openInitialProductFromHash() {
   const slug = window.location.hash.replace("#product/", "");
   if (!slug) return;
-  const index = products.findIndex((product) => product.slug === slug);
-  if (index >= 0) renderProductPage(index);
+  let index = products.findIndex((product) => product.slug === slug);
+  if (index < 0) {
+    const source = (window.COSMETIC_HOUSE_CATALOG || []).find((product) => product.slug === slug);
+    if (!source) return;
+    products.push({
+      name: source.name || "Beauty product",
+      slug: source.slug,
+      category: source.category || source.type || "Beauty",
+      type: source.type || source.category || "Beauty",
+      brand: source.brand || "Cosmetic House",
+      image: source.image || "cosmetic-house-logo.jpeg",
+      price: Number(source.price) || 0,
+      originalPrice: Number(source.originalPrice) || null,
+      stockStatus: source.stockStatus || "unknown",
+      note: source.note || "",
+      description: source.description || "",
+      benefits: Array.isArray(source.benefits) ? source.benefits : [],
+      bestFor: source.bestFor || "",
+      useWith: source.useWith || "",
+      routine: source.routine || "Follow the product label directions.",
+      color: source.color || "#171217",
+    });
+    index = products.length - 1;
+  }
+  renderProductPage(index);
 }
 
 function openCart() {

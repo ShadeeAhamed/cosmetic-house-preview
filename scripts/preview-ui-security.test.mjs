@@ -114,3 +114,11 @@ test("catalogue category navigation hides the scrollbar while remaining horizont
   assert.match(page, /\.catalog-categories::-webkit-scrollbar\{display:none\}/);
   assert.match(page, /overscroll-behavior-x:contain/);
 });
+
+test("existing product detail view can resolve products from the full searchable catalogue", async () => {
+  const script = await read("script.js");
+  assert.match(script, /window\.COSMETIC_HOUSE_CATALOG \|\| \[\]/);
+  assert.match(script, /products\.push\(\{/);
+  assert.match(script, /source\.slug/);
+  assert.match(script, /renderProductPage\(index\)/);
+});
