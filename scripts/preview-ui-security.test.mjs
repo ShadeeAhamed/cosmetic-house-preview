@@ -10,10 +10,10 @@ test("primary navigation destinations exist as standalone preview pages", async 
     await access(new URL("../" + path, import.meta.url), constants.F_OK);
   }
   const html = await read("index.html");
-  assert.match(html, /href="search\.html"/);
-  assert.match(html, /href="wishlist\.html"/);
-  assert.match(html, /href="login\.html"/);
-  assert.match(html, /href="contact\.html"/);
+  assert.match(html, /href="search\//);
+  assert.match(html, /href="favourites\//);
+  assert.match(html, /href="login\//);
+  assert.match(html, /href="contact\//);
 });
 
 test("brand directory is included in the Pages deployment allowlist", async () => {
@@ -104,9 +104,9 @@ test("homepage hero uses the supplied cropped beauty campaign asset", async () =
 });
 
 
-test("catalogue product cards open the existing product detail view instead of repeating the search", async () => {
+test("catalogue product cards open their unique product detail routes instead of repeating the search", async () => {
   const browser = await read("products-browser.js");
-  assert.match(browser, /const href="index\.html#product\//);
+  assert.match(browser, /const href="products\//);
   assert.match(browser, /aria-label="View details for /);
   assert.doesNotMatch(browser, /href="products\.html\?q=/);
 });
@@ -154,9 +154,9 @@ test("preview navigation separates search, favourites, login, and contact destin
   assert.doesNotMatch(html, /Favourites<\/a>[^<]*<\/nav>/);
 });
 
-test("homepage collection product cards open their matching product detail hash", async () => {
+test("homepage collection product cards open their matching product detail routes", async () => {
   const collections = await read("assets/editorial/home-collections.js");
-  assert.match(collections, /index\.html#product\//);
+  assert.match(collections, /products\/\+encodeURIComponent\(p\.slug\)/);
   assert.doesNotMatch(collections, /products\.html\?q=/);
 });
 
@@ -182,7 +182,7 @@ test("WhatsApp links are not enabled as preview order channels", async () => {
 test("independent search page indexes product name, brand and category", async () => {
   const page = await read("search.html");
   assert.match(page, /p\.name,p\.brand,p\.category,p\.type/);
-  assert.match(page, /index\.html#product\//);
+  assert.match(page, /products\/\+encodeURIComponent/);
 });
 
 test("favourites page reads and removes browser-saved product IDs", async () => {
