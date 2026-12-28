@@ -24,7 +24,7 @@
     [data-theme="dark"] .page-notice,[data-theme="dark"] .product-notice{background:#2b202a!important;color:#f6eff3!important;border-color:#57404f!important}
     [data-theme="dark"] .route-footer,[data-theme="dark"] .site-footer,[data-theme="dark"] .policy-footer{background:#171318!important;color:#c7b8c4!important;border-color:#3a3039!important}
     [data-theme="dark"] .catalog-card{background:#211b22!important;color:#f6eff3!important;border-color:#3a3039!important}
-    [data-theme="dark"] .catalog-card-brand{color:#c7b8c4!important}
+    [data-theme="dark"] .catalog-card-brand{color:#c7b8c4!important}\n    [data-theme="dark"] .catalog-image-placeholder,[data-theme="dark"] .route-card-placeholder{background:#29212a!important;color:#c7b8c4!important}
     [data-theme="dark"] .cart-preview-controls button{background:#211b22!important;color:#f6eff3!important;border-color:#514350!important}
     [data-theme="dark"] .category-copy span,[data-theme="dark"] .catalog-card-price,[data-theme="dark"] .product-price,[data-theme="dark"] .route-card-price{color:#ff6eb7!important}
     [data-theme="dark"] .product-page-body,[data-theme="dark"] .product-info{color:#f6eff3}
