@@ -246,3 +246,15 @@ test("product merchandising badges do not make unsupported popularity claims", a
   assert.match(script, /function productTag\(product\) \{\s*return String\(product\.category \|\| product\.type \|\| "Beauty"\);/);
   assert.doesNotMatch(script, /Customer Favorite|Trending|Hot Selling|Luxury Pick/);
 });
+
+test("shop filters can combine category search brand and price range", async () => {
+  const page = await read("products.html");
+  const browser = await read("products-browser.js");
+  assert.match(page, /id="catalog-brand"/);
+  assert.match(page, /id="catalog-price"/);
+  assert.match(page, /Product availability is confirmed on request/);
+  assert.match(browser, /&&\(!brandFilter\.value\|\|norm\(p\.brand\)===brandFilter\.value\)&&matchesPrice\(p\.price\)/);
+  assert.match(browser, /function matchesPrice\(price\)/);
+  assert.match(browser, /function updateQueryState\(\)/);
+  assert.doesNotMatch(browser, /BEST SELLER/);
+});
