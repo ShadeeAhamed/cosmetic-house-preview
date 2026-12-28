@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -37,6 +37,14 @@ const css = `
 .route-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:#fff;color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
 .route-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #26101a12}
 .route-card img{width:100%;aspect-ratio:1/1;object-fit:contain;padding:.8rem;background:#fff3f8}
+.route-card-placeholder{width:100%;aspect-ratio:1/1;display:grid;place-items:center;padding:1rem;background:linear-gradient(135deg,#fff7fb,#f5e9ef);color:#9b8290;text-align:center;font-size:.72rem}
+.route-filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:1rem 0 .5rem}
+.route-filter-bar input,.route-filter-bar select{min-width:10rem;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:.72rem .9rem;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
+.route-filter-bar input{flex:1 1 14rem}
+.route-filter-bar label{display:grid;gap:.25rem;color:var(--muted);font-size:.68rem}
+.route-count{margin:.5rem 0 1rem;color:var(--muted);font-size:.82rem}
+.product-photo-placeholder{width:100%;height:100%;min-height:320px;display:grid;place-items:center;padding:2rem;background:linear-gradient(135deg,#fff7fb,#f5e9ef);color:#927d88;text-align:center;font-size:.8rem}
+.product-photo-placeholder span{max-width:18ch;line-height:1.6}
 .route-card-copy{display:grid;gap:.35rem;padding:.75rem}.route-card-brand{color:#8a7882;font-size:.63rem;letter-spacing:.12em;text-transform:uppercase}
 .route-card-title{font-size:.84rem;line-height:1.35;font-weight:600;min-height:2.7em}.route-card-price{color:var(--rose);font-size:.92rem;font-weight:850}
 .route-empty{padding:2rem;border:1px dashed var(--line);border-radius:1rem;color:var(--muted);text-align:center}
@@ -110,13 +118,17 @@ function withBase(html, publicBase) {
   return html.replace(/<head([^>]*)>/i, match => match + base);
 }
 
-function productCard(product, publicBase) {
+function productCard(product, publicBase, availableImages) {
   const href = `${publicBase}/products/${encodeURIComponent(product.slug)}/`;
   const title = escapeHtml(product.name || "Beauty product");
   const brand = escapeHtml(product.brand || "Cosmetic House");
-  const image = escapeHtml(product.image || "cosmetic-house-logo.jpeg");
-  return `<a class="route-card" href="${href}">
-    <img src="${publicBase}/${image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${publicBase}/cosmetic-house-logo.jpeg';">
+  const search = escapeHtml([product.name, product.brand, product.category, product.type].filter(Boolean).join(" "));
+  const exactImage = Boolean(product.image && availableImages.has(product.image));
+  const imageMarkup = exactImage
+    ? `<img src="${publicBase}/${escapeHtml(product.image)}" alt="${title}" loading="lazy">`
+    : '<div class="route-card-placeholder" role="img" aria-label="Exact product photo unavailable"><span>Photo unavailable in preview</span></div>';
+  return `<a class="route-card" href="${href}" data-brand="${brand.toLowerCase()}" data-price="${Number(product.price) || 0}" data-search="${search.toLowerCase()}">
+    ${imageMarkup}
     <span class="route-card-copy"><span class="route-card-brand">${brand}</span><strong class="route-card-title">${title}</strong><span class="route-card-price">${money(product.price)}</span></span>
   </a>`;
 }
