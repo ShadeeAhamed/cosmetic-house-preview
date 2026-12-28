@@ -305,3 +305,10 @@ test("shop category chips preserve combined search brand and price filters witho
   assert.match(browser, /if\(brandFilter\.value\)next\.set\("brand",brandFilter\.value\)/);
   assert.match(browser, /if\(priceFilter\.value\)next\.set\("price",priceFilter\.value\)/);
 });
+
+test("about page is clearly marked as a browsing-only preview", async () => {
+  const about = await read("about.html");
+  assert.match(about, /PREVIEW/);
+  assert.match(about, /Orders and payments are disabled/);
+  assert.match(about, /href="about\//);
+});
