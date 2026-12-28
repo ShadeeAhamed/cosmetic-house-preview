@@ -504,12 +504,14 @@ function productPageUrl(product) {
 }
 
 function categoryPageUrl(category) {
-  if (!category || category === "All") return "products.html";
-  return `products.html#category-${slugify(category)}`;
+  if (!category || category === "All") return "shop/";
+  const aliases = { "body care": "body-care", "hair care": "hair-care", "spf & sun care": "sunscreen", "korean beauty": "korean-beauty" };
+  const slug = aliases[normalizeText(category)] || slugify(category);
+  return `categories/${encodeURIComponent(slug)}/`;
 }
 
 function brandPageUrl(brand) {
-  return `products.html#brand-${slugify(brand)}`;
+  return `brands/${encodeURIComponent(slugify(brand))}/`;
 }
 
 function kokoMarkup(_price, compact = false, context = "product") {
