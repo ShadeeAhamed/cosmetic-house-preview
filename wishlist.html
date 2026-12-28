@@ -56,4 +56,4 @@ function render(){
 }
 grid.addEventListener("click",event=>{const b=event.target.closest("[data-remove-favourite]");if(!b)return;const id=b.dataset.removeFavourite;localStorage.setItem("cosmetic-house-wishlist",JSON.stringify(getIds().filter(x=>x!==id)));render();});
 render();
-</script></body></html>
+</script><script src="preview-theme.js"></script></body></html>
