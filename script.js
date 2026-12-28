@@ -500,7 +500,7 @@ function slugify(value) {
 }
 
 function productPageUrl(product) {
-  return `products/${encodeURIComponent(String(product.slug || "").replace(/[^a-z0-9-]/gi, ""))}.html`;
+  return `index.html#product/${encodeURIComponent(String(product.slug || "").trim())}`;
 }
 
 function categoryPageUrl(category) {
@@ -753,13 +753,8 @@ function filteredProducts() {
   });
 }
 
-function productRating(product) {
-  const seed = product.slug.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0) + product.price;
-  const popularBoost = /ordinary|cerave|beauty of joseon|anua|cosrx|rhode|skin1004|laneige|medicube/i.test(`${product.brand} ${product.name}`) ? 28 : 0;
-  return {
-    rating: seed % 11 === 0 ? "4.6" : seed % 5 === 0 ? "4.7" : seed % 3 === 0 ? "4.8" : "4.9",
-    count: 12 + popularBoost + (seed % 96),
-  };
+function productRating(_product) {
+  return null;
 }
 
 function productTag(product) {
@@ -771,11 +766,8 @@ function productTag(product) {
   return "Customer Favorite";
 }
 
-function stockLabel(product) {
-  const seed = product.slug.length + product.name.length + product.price;
-  if (seed % 7 === 0) return "Limited Stock";
-  if (seed % 5 === 0) return "Fast Moving";
-  return "Available";
+function stockLabel(_product) {
+  return "Availability confirmed on request";
 }
 
 function persistRecentlyViewed(product) {
@@ -837,7 +829,7 @@ function renderProducts() {
         <article class="product-card" data-product-index="${index}">
           <a class="product-open" href="${productPageUrl(product)}" aria-label="Open ${escapeHtml(product.name)}">
             ${productImageMarkup(product)}
-            <span class="product-ribbon">${productTag(product)}</span>
+            <span class="product-ribbon">${escapeHtml(product.category || "Beauty")}</span>
           </a>
           <div class="body">
             <div class="card-meta-row">
@@ -847,7 +839,7 @@ function renderProducts() {
               </button>
             </div>
             <a class="product-title" href="${productPageUrl(product)}">${escapeHtml(product.name)}</a>
-            <div class="rating-row" aria-label="${rating.rating} out of 5 stars"><span>5 stars</span><small>${rating.rating} (${rating.count})</small></div>
+            
             <p>${escapeHtml(productDisplayNote(product))}</p>
             <div class="best-for-labels"><span>${escapeHtml(product.type)}</span><span>${escapeHtml(product.category)}</span></div>
             <div class="price-row">
@@ -1020,7 +1012,7 @@ function renderProductPage(index) {
         <p class="eyebrow">${escapeHtml(product.brand)} / ${escapeHtml(product.category)}</p>
         <h2>${escapeHtml(product.name)}</h2>
         <p>${escapeHtml(product.description)}</p>
-        <div class="rating-row detail-rating" aria-label="${rating.rating} out of 5 stars"><span>5 stars</span><small>${rating.rating} out of 5 - ${rating.count} reviews</small></div>
+        <p class="detail-rating">Customer reviews are not available in this preview.</p>
             <div class="price-row">
               <strong>${money(product.price)}</strong>
               <span>${stockLabel(product)}</span>
@@ -2093,9 +2085,12 @@ photoList.addEventListener("click", (event) => {
 });
 
 cartItems.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-remove]");
-  if (!button) return;
-  removeFromCart(Number(button.dataset.remove));
+  const remove = event.target.closest("[data-remove]");
+  const plus = event.target.closest("[data-quantity-plus]");
+  const minus = event.target.closest("[data-quantity-minus]");
+  if (remove) removeFromCart(Number(remove.dataset.remove));
+  else if (plus) showToast("Multiple quantities are not yet supported by the cart data model.", "info");
+  else if (minus) showToast("Cart quantities are currently one per line item.", "info");
 });
 
 cartRecommendations.addEventListener("click", (event) => {
@@ -3048,7 +3043,7 @@ document.addEventListener("error", (event) => {
 
 /* Isolated GitHub Pages preview safety guard: never submit live orders or contact links from this preview. */
 (()=>{
-  const isIsolatedPreview = (location.hostname === "shadeeahamed.github.io" && location.pathname.startsWith("/cosmetic-house-preview")) || location.hostname === "preview.cosmetichouse.com.lk";
+  const isIsolatedPreview = location.hostname === "shadeeahamed.github.io" && location.pathname.startsWith("/cosmetic-house-preview");
   if (!isIsolatedPreview) return;
   document.documentElement.dataset.previewMode = "true";
   document.addEventListener("submit", (event) => {
