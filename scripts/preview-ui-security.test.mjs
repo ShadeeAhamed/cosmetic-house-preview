@@ -147,16 +147,16 @@ test("product detail information uses accessible expandable sections", async () 
 
 test("preview navigation separates search, favourites, login, and contact destinations", async () => {
   const html = await read("index.html");
-  assert.match(html, /href="search\.html"/);
-  assert.match(html, /href="wishlist\.html"/);
-  assert.match(html, /href="login\.html"/);
-  assert.match(html, /href="contact\.html"/);
+  assert.match(html, /href="search\//);
+  assert.match(html, /href="favourites\//);
+  assert.match(html, /href="login\//);
+  assert.match(html, /href="contact\//);
   assert.doesNotMatch(html, /Favourites<\/a>[^<]*<\/nav>/);
 });
 
 test("homepage collection product cards open their matching product detail routes", async () => {
   const collections = await read("assets/editorial/home-collections.js");
-  assert.match(collections, /products\/\+encodeURIComponent\(p\.slug\)/);
+  assert.match(collections, /a\.href="products\/"\+encodeURIComponent\(p\.slug\)/);
   assert.doesNotMatch(collections, /products\.html\?q=/);
 });
 
@@ -182,14 +182,14 @@ test("WhatsApp links are not enabled as preview order channels", async () => {
 test("independent search page indexes product name, brand and category", async () => {
   const page = await read("search.html");
   assert.match(page, /p\.name,p\.brand,p\.category,p\.type/);
-  assert.match(page, /products\/\+encodeURIComponent/);
+  assert.match(page, /a?\.href="products\/"\+encodeURIComponent/);
 });
 
 test("favourites page reads and removes browser-saved product IDs", async () => {
   const page = await read("wishlist.html");
   assert.match(page, /cosmetic-house-wishlist/);
   assert.match(page, /localStorage/);
-  assert.match(page, /index\.html#product\//);
+  assert.match(page, /href="products\/"\+encodeURIComponent/);
 });
 
 test("login preview does not simulate customer authentication", async () => {
