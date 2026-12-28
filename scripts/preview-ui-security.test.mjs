@@ -135,10 +135,11 @@ test("mobile catalogue uses blush two-column product cards with clear brand, pri
   assert.match(browser, /catalog-card-price/);
   assert.match(browser, /catalog-card-action/);
 });
-test("product detail information uses accessible expandable sections", async () => {
+test("legacy product detail information uses accessible verified-information sections", async () => {
   const script = await read("script.js");
   const styles = await read("styles.css");
-  assert.match(script, /<details open><summary>Why you'll love it/);
+  assert.match(script, /<details open><summary>Product information/);
+  assert.match(script, /<summary>Ingredients/);
   assert.match(script, /<summary>How to use/);
   assert.match(styles, /\.detail-list details/);
   assert.match(styles, /\.detail-list summary::after/);
