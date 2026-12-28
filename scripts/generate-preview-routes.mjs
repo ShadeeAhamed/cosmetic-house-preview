@@ -128,7 +128,7 @@ function escapeHtml(value) {
 function routeHeader() {
   return `<div class="preview-banner"><strong>PREVIEW</strong> — Browsing only. Orders and payments are disabled.</div>
 <header class="site-header"><a class="brand" href="/cosmetic-house-preview/"><img src="/cosmetic-house-preview/cosmetic-house-logo.jpeg" alt="Cosmetic House LK logo"><span><strong>Cosmetic House.lk</strong><small>Premium beauty store</small></span></a>
-<nav class="main-nav"><a href="/cosmetic-house-preview/">Home</a><a href="/cosmetic-house-preview/shop/">Shop</a><a href="/cosmetic-house-preview/categories/">Categories</a><a href="/cosmetic-house-preview/brands/">Brands</a><a href="/cosmetic-house-preview/search/">Search</a><a href="/cosmetic-house-preview/favourites/">Favourites</a><a href="/cosmetic-house-preview/cart/">Cart</a><a href="/cosmetic-house-preview/login/">Login</a><a href="/cosmetic-house-preview/contact/">Contact</a></nav></header>`;
+<nav class="main-nav"><a href="/cosmetic-house-preview/">Home</a><a href="/cosmetic-house-preview/shop/">Shop</a><a href="/cosmetic-house-preview/categories/">Categories</a><a href="/cosmetic-house-preview/brands/">Brands</a><a href="/cosmetic-house-preview/about/">About</a><a href="/cosmetic-house-preview/search/">Search</a><a href="/cosmetic-house-preview/favourites/">Favourites</a><a href="/cosmetic-house-preview/cart/">Cart</a><a href="/cosmetic-house-preview/login/">Login</a><a href="/cosmetic-house-preview/contact/">Contact</a></nav></header>`;
 }
 
 function pageShell(title, description, body, publicBase) {
@@ -149,7 +149,7 @@ export async function generatePreviewRoutes({ siteRoot, publicBase = "/cosmetic-
   };
 
   const copiedPages = [
-    ["shop", "products.html"], ["search", "search.html"], ["favourites", "wishlist.html"],
+    ["shop", "products.html"], ["search", "search.html"], ["favourites", "wishlist.html"], ["about", "about.html"],
     ["cart", "cart.html"], ["login", "login.html"], ["contact", "contact.html"],
     ["categories", "categories.html"], ["brands", "brands.html"],
   ];
