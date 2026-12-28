@@ -295,3 +295,11 @@ test("shared theme control persists light and dark mode across standalone previe
     assert.match(html, /preview-theme\.js/);
   }
 });
+
+test("shop category chips preserve combined search brand and price filters without leaving shop", async () => {
+  const browser = await read("products-browser.js");
+  assert.match(browser, /c==="All products"\?"shop\/"\:"shop\/\?category="/);
+  assert.match(browser, /cats\.addEventListener\("click"[\s\S]*?activeCategory=selected==="All products"\?"All products":selected;updateQueryState\(\);renderCategories\(\);render\(\);/);
+  assert.match(browser, /if\(brandFilter\.value\)next\.set\("brand",brandFilter\.value\)/);
+  assert.match(browser, /if\(priceFilter\.value\)next\.set\("price",priceFilter\.value\)/);
+});
