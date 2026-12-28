@@ -279,3 +279,19 @@ test("legacy fallback product detail can save a product to browser favourites", 
   assert.match(script, /data-toggle-wishlist/);
   assert.match(script, /cosmetic-house-wishlist/);
 });
+
+test("shared theme control persists light and dark mode across standalone preview pages", async () => {
+  const theme = await read("preview-theme.js");
+  const workflow = await read(".github/workflows/deploy-pages.yml");
+  const generator = await read("scripts/generate-preview-routes.mjs");
+  assert.match(theme, /cosmetic-house-theme/);
+  assert.match(theme, /data-theme/);
+  assert.match(theme, /preview-theme-toggle/);
+  assert.match(theme, /localStorage\.setItem/);
+  assert.match(workflow, /script\.js preview-theme\.js styles\.css/);
+  assert.match(generator, /preview-theme\.js/);
+  for (const page of ["products.html","search.html","wishlist.html","cart.html","login.html","contact.html","about.html","categories.html","brands.html","faq.html"]) {
+    const html = await read(page);
+    assert.match(html, /preview-theme\.js/);
+  }
+});
