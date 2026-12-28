@@ -34,7 +34,7 @@
 }
 
  function renderCategories(){
-  cats.innerHTML=links.map(c=>'<a href="'+(c==="All products"?"products.html":"products.html?category="+encodeURIComponent(c))+'" '+(c===activeCategory?'aria-current="true"':'')+'>'+esc(c)+'</a>').join("");
+  cats.innerHTML=links.map(c=>'<a href="'+(c==="All products"?"shop/":"shop/?category="+encodeURIComponent(c))+'" '+(c===activeCategory?'aria-current="true"':'')+'>'+esc(c)+'</a>').join("");
  }
  function renderBrandOptions(){
   const selected=String(brandFilter.value||"").toLowerCase().trim();
@@ -96,6 +96,6 @@
  brandFilter.addEventListener("change",()=>{updateQueryState();render();});
  priceFilter.addEventListener("change",()=>{updateQueryState();render();});
  query.addEventListener("input",()=>{updateQueryState();render();});
- cats.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const url=new URL(a.href,document.baseURI);if(query.value.trim())url.searchParams.set("q",query.value.trim());if(brandFilter.value)url.searchParams.set("brand",brandFilter.value);if(priceFilter.value)url.searchParams.set("price",priceFilter.value);location.href=url.pathname+url.search;});
+ cats.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const selected=a.textContent.trim();activeCategory=selected==="All products"?"All products":selected;updateQueryState();renderCategories();render();});
 
 })();
