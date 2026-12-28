@@ -15,7 +15,7 @@
   track.replaceChildren(...list.map(p=>{
    const a=document.createElement("a");a.className="home-product-card";
    const category=encodeURIComponent(String(p.category||"").toLowerCase().replace(/\s+/g,"-"));
-   a.href="products.html?q="+encodeURIComponent(p.name);
+   a.href="index.html#product/"+encodeURIComponent(p.slug);
    const img=document.createElement("img");img.src=p.image;img.alt=p.name;img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="cosmetic-house-logo.jpeg";img.alt=p.name+" image unavailable";img.classList.add("image-unavailable");};
    const copy=document.createElement("span");copy.className="home-product-copy";
    const brand=document.createElement("span");brand.className="home-product-brand";brand.textContent=p.brand||"Cosmetic House";
