@@ -1032,15 +1032,13 @@ function renderProductPage(index) {
           <span>Islandwide delivery</span>
           <span>COD / bank / card ready</span>
         </div>
-      <div class="detail-list">
-        <article><strong>Why use it</strong><span>${escapeHtml(product.benefits.join(", "))}.</span></article>
-        <article><strong>Best for</strong><span>${escapeHtml(product.bestFor)}</span></article>
-        <article><strong>Ingredient focus</strong><span>${escapeHtml(ingredientFocus(product))}</span></article>
-        <article><strong>Best to use with</strong><span>${escapeHtml(product.useWith)}</span></article>
-        <article><strong>Routine pairing</strong><span>${escapeHtml(pairingRecommendation(product))}</span></article>
-        <article><strong>How to use</strong><span>${escapeHtml(product.routine)}</span></article>
-        <article><strong>Delivery</strong><span>Estimated delivery is usually 2-5 working days after confirmation, depending on city and courier flow.</span></article>
-        <article><strong>FAQ</strong><span>Patch test first. Avoid using too many actives together. Message us if you need routine matching before ordering.</span></article>
+      <div class="detail-list" aria-label="Product information">
+        <details open><summary>Why you'll love it</summary><span>${escapeHtml(product.benefits.join(", "))}.</span></details>
+        <details><summary>Best for</summary><span>${escapeHtml(product.bestFor)}</span></details>
+        <details><summary>Ingredient focus</summary><span>${escapeHtml(ingredientFocus(product))}</span></details>
+        <details><summary>How to use</summary><span>${escapeHtml(product.routine)}</span></details>
+        <details><summary>Complete your routine</summary><span>${escapeHtml(product.useWith)} ${escapeHtml(pairingRecommendation(product))}</span></details>
+        <details><summary>Delivery & help</summary><span>Estimated delivery is usually 2-5 working days after confirmation, depending on city and courier flow. Patch test first and message us if you need routine matching before ordering.</span></details>
       </div>
       <div class="love-panel">
         <strong>Beauty match idea</strong>

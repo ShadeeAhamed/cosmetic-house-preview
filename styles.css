@@ -5717,3 +5717,44 @@ body {
 .product-image-preview-close{position:fixed;top:max(1rem,env(safe-area-inset-top));right:max(1rem,env(safe-area-inset-right));z-index:5;width:2.8rem;height:2.8rem;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(20,16,20,.8);color:white;font-size:1.7rem;line-height:1;cursor:pointer}
 @media(max-width:700px){.product-image-preview{padding:env(safe-area-inset-top) .35rem env(safe-area-inset-bottom)}.product-image-preview img{padding:.35rem}.product-image-zoom{right:.75rem;bottom:.75rem;width:2.8rem;height:2.8rem}}
 @media(prefers-reduced-motion:reduce){.product-image-preview{scroll-behavior:auto}}
+
+/* Editorial beauty product-detail layout */
+body.product-mode{background:#fff9fc}
+body.product-mode .product-page{max-width:1320px;margin:0 auto;padding:1rem clamp(1rem,4vw,3rem) 3rem}
+body.product-mode .back-button{margin:.4rem 0 1rem;color:#7d6974}
+body.product-mode .product-page-grid{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(1.25rem,4vw,3.5rem);align-items:start}
+body.product-mode .product-page-photo{position:sticky;top:5.5rem;gap:.75rem}
+body.product-mode .product-page-photo .dialog-photo{min-height:0;aspect-ratio:1/1;max-height: min(76vh,720px);border:0;border-radius:1rem;background:#fff1f7;box-shadow:none}
+body.product-mode .product-page-photo .dialog-photo img{object-fit:contain;padding:clamp(1rem,4vw,3rem)}
+body.product-mode .product-page-body{gap:1rem}
+body.product-mode .product-page-body>.eyebrow,body.product-mode .product-page-body .eyebrow{margin:0;color:#e51d82;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+body.product-mode .product-page-body h2{margin:.45rem 0 .7rem;font-size:clamp(1.8rem,3.4vw,3.2rem);line-height:1.06;letter-spacing:-.045em}
+body.product-mode .product-page-body>div:first-child>p:not(.eyebrow){color:#776973;line-height:1.6}
+body.product-mode .price-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.9rem 0}
+body.product-mode .price-row strong{color:#e51d82;font-size:clamp(1.5rem,3vw,2rem)}
+body.product-mode .detail-rating{margin:.6rem 0}
+body.product-mode .detail-trust-row span{border-color:#f2dce7;background:#fff;color:#775e6c;font-size:.72rem}
+body.product-mode .routine-wheel span{min-height:2.7rem;background:#fff4f8;border-color:#f2dce7;color:#8a526e;font-size:.72rem}
+body.product-mode .detail-list{gap:.5rem}
+body.product-mode .detail-list details{border:1px solid #f0dfe8;border-radius:.8rem;background:#fff;overflow:hidden}
+body.product-mode .detail-list summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1rem;cursor:pointer;list-style:none;font-weight:700;font-size:.88rem}
+body.product-mode .detail-list summary::-webkit-details-marker{display:none}
+body.product-mode .detail-list summary::after{content:"+";color:#e51d82;font-size:1.3rem;font-weight:400}
+body.product-mode .detail-list details[open] summary::after{content:"−"}
+body.product-mode .detail-list details>span{display:block;padding:0 1rem 1rem;color:#776973;font-size:.84rem;line-height:1.65}
+body.product-mode .love-panel{border-color:#f2dce7;background:#fff1f7}
+body.product-mode .product-page-cta{bottom:max(.5rem,env(safe-area-inset-bottom));border-color:#f1dce6;border-radius:999px;background:rgba(255,249,252,.94);padding:.5rem;box-shadow:0 8px 28px rgba(64,20,43,.12)}
+body.product-mode .product-page-cta .button{min-height:3.1rem;border-radius:999px}
+body.product-mode .product-page-cta .button.primary{background:#f72b91;color:#fff}
+body.product-mode .product-page-cta .button.secondary{background:#21151d;color:#fff}
+@media(max-width:760px){
+ body.product-mode .product-page{padding:.65rem .85rem calc(5rem + env(safe-area-inset-bottom))}
+ body.product-mode .product-page-grid{grid-template-columns:minmax(0,1fr);gap:1rem}
+ body.product-mode .product-page-photo{position:relative;top:auto;gap:.45rem}
+ body.product-mode .product-page-photo .dialog-photo{width:100%;aspect-ratio:1/1;max-height:64vh;border-radius:.85rem}
+ body.product-mode .product-page-photo .dialog-photo img{padding:1.25rem}
+ body.product-mode .product-page-body h2{font-size:clamp(1.75rem,8vw,2.4rem)}
+ body.product-mode .routine-wheel{gap:.35rem}
+ body.product-mode .routine-wheel span{min-height:2.35rem;font-size:.65rem}
+ body.product-mode .product-page-cta{position:fixed;left:.65rem;right:.65rem;bottom:max(.45rem,env(safe-area-inset-bottom));z-index:50;grid-template-columns:1.1fr .9fr}
+}

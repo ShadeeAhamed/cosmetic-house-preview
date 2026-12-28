@@ -14,8 +14,34 @@
  function categoryMatch(p){if(activeCategory==="All products")return true;if(activeCategory==="Korean beauty")return koreanBrands.some(b=>norm(p.brand).includes(norm(b)));const allowed=categoryAliases[activeCategory];if(allowed)return [p.category,p.type].some(v=>allowed.some(a=>norm(v)===norm(a)));return [p.category,p.type].some(v=>norm(v)===norm(activeCategory));}
  function renderCategories(){cats.innerHTML=links.map(c=>'<a href="'+(c==="All products"?"products.html":"products.html?category="+encodeURIComponent(c))+'" '+(c===activeCategory?'aria-current="true"':'')+'>'+esc(c)+'</a>').join("");}
  function attachImageFallbacks(list){grid.querySelectorAll("img[data-product-image]").forEach((img,index)=>{img.addEventListener("error",()=>{const p=list[index],fallback=fallbackFor(p),url=new URL(fallback,location.href).href;if(img.dataset.fallbackApplied!=="true"&&img.src!==url){img.dataset.fallbackApplied="true";img.src=fallback;img.alt="Representative beauty image; exact product photo unavailable for "+(p.name||"this item");img.title="Representative beauty image; exact product photo is unavailable in this preview.";img.classList.add("catalog-image-fallback");}else if(!img.src.endsWith("/cosmetic-house-logo.jpeg")){img.src="cosmetic-house-logo.jpeg";img.alt="Cosmetic House logo";img.classList.add("catalog-image-fallback");}});if(img.complete&&img.naturalWidth===0)img.dispatchEvent(new Event("error"));});}
- function render(){const q=norm(query.value);let list=items.filter(p=>categoryMatch(p)&&(!q||[p.name,p.brand,p.category,p.type,p.description].some(v=>norm(v).includes(q))));if(sort.value==="name")list.sort((a,b)=>a.name.localeCompare(b.name));if(sort.value==="low")list.sort((a,b)=>(+a.price||0)-(+b.price||0));if(sort.value==="high")list.sort((a,b)=>(+b.price||0)-(+a.price||0));count.textContent=list.length+(list.length===1?" product":" products")+(activeCategory!=="All products"?" in "+activeCategory:"");
- grid.classList.toggle("is-single-result",list.length===1);grid.innerHTML=list.map(p=>{const slug=p.slug||norm(p.name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return '<a class="catalog-card" href="index.html#product/'+encodeURIComponent(slug)+'"><img loading="lazy" src="'+esc(p.image||"cosmetic-house-logo.jpeg")+'" alt="'+esc(p.name)+'" data-product-image><div class="catalog-card-copy"><span class="catalog-card-brand">'+esc(p.brand||"Cosmetic House")+'</span><span class="catalog-card-name">'+esc(p.name)+'</span><span class="catalog-card-price">Rs. '+(+p.price||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2})+'</span><span class="catalog-card-action">View product details →</span></div></a>';}).join("");}
+ function render(){
+  const q=norm(query.value);
+  let list=items.filter(p=>categoryMatch(p)&&(!q||[p.name,p.brand,p.category,p.type,p.description].some(v=>norm(v).includes(q))));
+  if(sort.value==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort.value==="low")list.sort((a,b)=>(+a.price||0)-(+b.price||0));
+  if(sort.value==="high")list.sort((a,b)=>(+b.price||0)-(+a.price||0));
+  count.textContent=list.length+(list.length===1?" product":" products")+(activeCategory!=="All products"?" in "+activeCategory:"");
+  grid.classList.toggle("is-single-result",list.length===1);
+  grid.innerHTML=list.map(p=>{
+   const slug=p.slug||norm(p.name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+   const href="index.html#product/"+encodeURIComponent(slug);
+   const badge=norm(p.category)==="best moving"?"BEST SELLER":norm(p.type).includes("hair")?"HAIR CARE":norm(p.category).includes("new")?"JUST LANDED":"";
+   return '<article class="catalog-card">'+
+    '<a class="catalog-card-media" href="'+href+'" aria-label="View '+esc(p.name)+'">'+
+     (badge?'<span class="catalog-card-badge">'+esc(badge)+'</span>':"")+
+     '<img loading="lazy" src="'+esc(p.image||"cosmetic-house-logo.jpeg")+'" alt="'+esc(p.name)+'" data-product-image>'+
+    '</a>'+
+    '<div class="catalog-card-copy">'+
+     '<span class="catalog-card-brand">'+esc(p.brand||"Cosmetic House")+'</span>'+
+     '<a class="catalog-card-name" href="'+href+'">'+esc(p.name)+'</a>'+
+     '<span class="catalog-card-price">Rs. '+(+p.price||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>'+
+     '<a class="catalog-card-action" href="'+href+'" aria-label="View details for '+esc(p.name)+'" title="View product details">+</a>'+
+    '</div></article>';
+  }).join("");
+  attachImageFallbacks(list);
+  empty.hidden=list.length>0;
+  grid.hidden=list.length===0;
+ }
  renderCategories();render();
  form.addEventListener("submit",e=>{e.preventDefault();const url=new URL("products.html",location.href);if(query.value.trim())url.searchParams.set("q",query.value.trim());location.href=url.pathname+url.search;});
  sort.addEventListener("change",render);
