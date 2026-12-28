@@ -26,15 +26,52 @@
 .page-notice{border:1px solid #f0d9e5;background:#fff4f8;padding:1rem;border-radius:.8rem;color:#58424f;line-height:1.6}
 @media(max-width:900px){.page-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.page-shell{padding-inline:.75rem}.page-intro{padding:1.2rem 0}.page-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.page-card img{padding:.45rem}.page-card .copy{padding:.55rem}.page-card strong{font-size:.73rem}.page-card em{font-size:.8rem}}
-</style></head><body>
+.cart-preview-item{justify-content:space-between}.cart-preview-controls{display:flex;align-items:center;justify-content:flex-end;gap:.55rem;padding:.7rem}.cart-preview-controls button{min-width:2.2rem;min-height:2.2rem;border:1px solid #eadde4;border-radius:999px;background:#fff;color:#21151d;font:inherit;cursor:pointer}.cart-preview-controls button[data-remove]{padding:0 .85rem}.cart-preview-controls button:disabled{opacity:.4;cursor:not-allowed}@media(max-width:620px){.cart-preview-controls{justify-content:space-between;padding:.55rem}.cart-preview-controls button[data-remove]{font-size:.78rem}}</style></head><body>
 <div class="preview-banner" role="status"><strong>PREVIEW</strong> — Browsing only. Orders and payments are disabled.</div>
 <header class="site-header luxury-nav">
 <a class="brand" href="index.html#top"><img src="cosmetic-house-logo.jpeg" alt="Cosmetic House LK logo"><span><strong>Cosmetic House.lk</strong><small>Premium beauty store</small></span></a>
 <nav class="main-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="products.html">Shop</a><a href="categories.html">Categories</a><a href="brands.html">Brands</a><a href="contact.html">Contact</a></nav>
 </header><main class="page-shell"><a class="page-back" href="index.html">← Back home</a><section class="page-intro"><span class="page-eyebrow">YOUR BEAUTY BAG</span><h1>Shopping bag</h1><p>Your basket is stored in this browser only. Checkout and payment are disabled in preview.</p></section><section class="page-grid" id="cart-items"></section><p class="page-empty" id="empty" hidden>Your bag is empty. Browse the catalogue to add products.</p><p id="total" style="font-size:1.2rem;font-weight:800"></p><div class="page-notice">PREVIEW — Browsing only. No orders or payments are processed from this environment.</div><p style="margin-top:1rem"><a class="page-action" href="products.html">Continue shopping</a></p></main><footer class="site-footer"><div class="footer-brand"><a class="brand" href="index.html"><img src="cosmetic-house-logo.jpeg" alt="Cosmetic House LK logo"><span><strong>Cosmetic House.lk</strong><small>Preview environment</small></span></a></div><p class="footer-note">Isolated browsing preview. No orders, customer details or payments are submitted.</p></footer><script src="catalog-data.js"></script><script>
-const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{maximumFractionDigits:0});function card(p){const a=document.createElement("a");a.className="page-card";a.href="index.html#product/"+encodeURIComponent(p.slug);const img=document.createElement("img");img.src=p.image||"cosmetic-house-logo.jpeg";img.alt=p.name||"Beauty product";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="cosmetic-house-logo.jpeg";};const copy=document.createElement("span");copy.className="copy";const brand=document.createElement("small");brand.textContent=p.brand||"Cosmetic House";const name=document.createElement("strong");name.textContent=p.name||"Beauty product";const pprice=document.createElement("em");pprice.textContent=money(p.price);copy.append(brand,name,pprice);a.append(img,copy);return a;}
-const products=Array.isArray(window.COSMETIC_HOUSE_CATALOG)?window.COSMETIC_HOUSE_CATALOG:[],grid=document.getElementById("cart-items"),empty=document.getElementById("empty"),total=document.getElementById("total");
-let cart=[];try{cart=JSON.parse(localStorage.getItem("cosmetic-house-cart")||"[]");if(!Array.isArray(cart))cart=[];}catch{cart=[];}
-const items=cart.map(x=>products.find(p=>p.slug===(x.slug||x.productId))).filter(Boolean);
-grid.replaceChildren(...items.map(card));empty.hidden=items.length>0;total.textContent="Basket subtotal: "+money(items.reduce((n,p)=>n+Number(p.price||0),0));
+const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{maximumFractionDigits:0});
+const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const products=Array.isArray(window.COSMETIC_HOUSE_CATALOG)?window.COSMETIC_HOUSE_CATALOG:[];
+const grid=document.getElementById("cart-items"),empty=document.getElementById("empty"),total=document.getElementById("total");
+function getSlugs(){try{const value=JSON.parse(localStorage.getItem("cosmetic-house-cart")||"[]");return Array.isArray(value)?value.map(x=>typeof x==="string"?x:x.slug).filter(Boolean):[];}catch{return [];}}
+function setSlugs(slugs){localStorage.setItem("cosmetic-house-cart",JSON.stringify(slugs.map(slug=>({slug}))));}
+function render(){
+ const slugs=getSlugs();
+ const grouped=new Map();
+ slugs.forEach(slug=>{const p=products.find(x=>x.slug===slug);if(p){const g=grouped.get(slug)||{product:p,quantity:0};g.quantity++;grouped.set(slug,g);}});
+ const rows=[...grouped.values()];
+ grid.replaceChildren(...rows.map(({product,quantity})=>{
+  const article=document.createElement("article");article.className="page-card cart-preview-item";
+  const link=document.createElement("a");link.href="index.html#product/"+encodeURIComponent(product.slug);link.style.color="inherit";link.style.textDecoration="none";
+  const img=document.createElement("img");img.src=product.image||"cosmetic-house-logo.jpeg";img.alt=product.name||"Beauty product";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="cosmetic-house-logo.jpeg";};
+  const copy=document.createElement("span");copy.className="copy";
+  const brand=document.createElement("small");brand.textContent=product.brand||"Cosmetic House";
+  const name=document.createElement("strong");name.textContent=product.name;
+  const price=document.createElement("em");price.textContent=money(product.price)+" each";
+  const line=document.createElement("em");line.textContent="Line total: "+money(Number(product.price||0)*quantity);
+  copy.append(brand,name,price,line);link.append(img,copy);
+  const controls=document.createElement("div");controls.className="cart-preview-controls";
+  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","Decrease quantity");minus.disabled=quantity<=1;minus.dataset.minus=product.slug;
+  const count=document.createElement("span");count.textContent=String(quantity);count.setAttribute("aria-live","polite");
+  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","Increase quantity");plus.disabled=quantity>=99;plus.dataset.plus=product.slug;
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.dataset.remove=product.slug;
+  controls.append(minus,count,plus,remove);article.append(link,controls);return article;
+ }));
+ const subtotal=rows.reduce((sum,row)=>sum+Number(row.product.price||0)*row.quantity,0);
+ total.textContent="Basket subtotal: "+money(subtotal);
+ empty.hidden=rows.length>0;
+}
+grid.addEventListener("click",event=>{
+ const plus=event.target.closest("[data-plus]"),minus=event.target.closest("[data-minus]"),remove=event.target.closest("[data-remove]");
+ const slug=plus?.dataset.plus||minus?.dataset.minus||remove?.dataset.remove;if(!slug)return;
+ let slugs=getSlugs();
+ if(plus&&slugs.filter(x=>x===slug).length<99)slugs.push(slug);
+ else if(minus){const index=slugs.indexOf(slug);if(index>=0&&slugs.filter(x=>x===slug).length>1)slugs.splice(index,1);}
+ else if(remove)slugs=slugs.filter(x=>x!==slug);
+ setSlugs(slugs);render();
+});
+render();
 </script></body></html>
