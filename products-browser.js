@@ -62,16 +62,17 @@
  function attachImageFallbacks(list){grid.querySelectorAll("img[data-product-image]").forEach((img,index)=>{img.addEventListener("error",()=>{const p=list[index],fallback=fallbackFor(p),url=new URL(fallback,location.href).href;if(img.dataset.fallbackApplied!=="true"&&img.src!==url){img.dataset.fallbackApplied="true";img.src=fallback;img.alt="Representative beauty image; exact product photo unavailable for "+(p.name||"this item");img.title="Representative beauty image; exact product photo is unavailable in this preview.";img.classList.add("catalog-image-fallback");}else if(!img.src.endsWith("/cosmetic-house-logo.jpeg")){img.src="cosmetic-house-logo.jpeg";img.alt="Cosmetic House logo";img.classList.add("catalog-image-fallback");}});if(img.complete&&img.naturalWidth===0)img.dispatchEvent(new Event("error"));});}
  function render(){
   const q=norm(query.value);
-  let list=items.filter(p=>categoryMatch(p)&&(!q||[p.name,p.brand,p.category,p.type,p.description].some(v=>norm(v).includes(q))));
+  let list=items.filter(p=>categoryMatch(p)&&(!q||[p.name,p.brand,p.category,p.type,p.description].some(v=>norm(v).includes(q)))&&(!brandFilter.value||norm(p.brand)===brandFilter.value)&&matchesPrice(p.price));
   if(sort.value==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort.value==="low")list.sort((a,b)=>(+a.price||0)-(+b.price||0));
   if(sort.value==="high")list.sort((a,b)=>(+b.price||0)-(+a.price||0));
+  if(sort.value==="best")list.sort((a,b)=>(norm(b.category)==="best moving")-(norm(a.category)==="best moving"));
   count.textContent=list.length+(list.length===1?" product":" products")+(activeCategory!=="All products"?" in "+activeCategory:"");
   grid.classList.toggle("is-single-result",list.length===1);
   grid.innerHTML=list.map(p=>{
    const slug=p.slug||norm(p.name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
    const href="products/"+encodeURIComponent(slug)+"/";
-   const badge=norm(p.category)==="best moving"?"BEST SELLER":norm(p.type).includes("hair")?"HAIR CARE":norm(p.category).includes("new")?"JUST LANDED":"";
+   const badge=["sunscreen","face wash","moisturizers","makeup","body wash","shampoos & hair"].includes(norm(p.category))?String(p.category):"";
    return '<article class="catalog-card">'+
     '<a class="catalog-card-media" href="'+href+'" aria-label="View '+esc(p.name)+'">'+
      (badge?'<span class="catalog-card-badge">'+esc(badge)+'</span>':"")+
@@ -88,9 +89,13 @@
   empty.hidden=list.length>0;
   grid.hidden=list.length===0;
  }
- renderCategories();render();
- form.addEventListener("submit",e=>{e.preventDefault();const url=new URL("products.html",location.href);if(query.value.trim())url.searchParams.set("q",query.value.trim());location.href=url.pathname+url.search;});
- sort.addEventListener("change",render);
- query.addEventListener("input",()=>{activeCategory="All products";renderCategories();render();});
- cats.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const url=new URL(a.href);if(query.value.trim())url.searchParams.set("q",query.value.trim());location.href=url.pathname+url.search;});
+
+ renderCategories();renderBrandOptions();render();
+ form.addEventListener("submit",e=>{e.preventDefault();updateQueryState();render();});
+ sort.addEventListener("change",()=>{updateQueryState();render();});
+ brandFilter.addEventListener("change",()=>{updateQueryState();render();});
+ priceFilter.addEventListener("change",()=>{updateQueryState();render();});
+ query.addEventListener("input",()=>{updateQueryState();render();});
+ cats.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const url=new URL(a.href,document.baseURI);if(query.value.trim())url.searchParams.set("q",query.value.trim());if(brandFilter.value)url.searchParams.set("brand",brandFilter.value);if(priceFilter.value)url.searchParams.set("price",priceFilter.value);location.href=url.pathname+url.search;});
+
 })();
