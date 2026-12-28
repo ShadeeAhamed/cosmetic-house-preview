@@ -500,7 +500,7 @@ function slugify(value) {
 }
 
 function productPageUrl(product) {
-  return `index.html#product/${encodeURIComponent(String(product.slug || "").trim())}`;
+  return `products/${encodeURIComponent(String(product.slug || "").trim())}/`;
 }
 
 function categoryPageUrl(category) {
