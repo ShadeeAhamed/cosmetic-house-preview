@@ -133,6 +133,39 @@ function productCard(product, publicBase, availableImages) {
   </a>`;
 }
 
+function filterCollectionMarkup(products, includeBrand, publicBase, availableImages) {
+  const brandOptions = [...new Set(products.map(product => String(product.brand || "").trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b))
+    .map(brand => '<option value="' + escapeHtml(brand.toLowerCase()) + '">' + escapeHtml(brand) + '</option>')
+    .join("");
+  const brandControl = includeBrand
+    ? '<label>Brand<select id="route-brand"><option value="">All brands</option>' + brandOptions + '</select></label>'
+    : "";
+  const controls = '<div class="route-filter-bar">' +
+    '<input id="route-search" type="search" placeholder="Search this collection" aria-label="Search this collection">' +
+    brandControl +
+    '<label>Price<select id="route-price"><option value="">All prices</option><option value="under5000">Under Rs. 5,000</option><option value="5000to10000">Rs. 5,000–10,000</option><option value="over10000">Over Rs. 10,000</option></select></label>' +
+    '<label>Sort by<select id="route-sort"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>' +
+    '</div>';
+  const cards = products.map(product => productCard(product, publicBase, availableImages)).join("");
+  const script = '<script>(function(){' +
+    'const grid=document.getElementById("route-grid"),search=document.getElementById("route-search"),brand=document.getElementById("route-brand"),price=document.getElementById("route-price"),sort=document.getElementById("route-sort"),count=document.getElementById("route-count"),empty=document.getElementById("route-empty");' +
+    'if(!grid||!search||!price||!sort||!count||!empty)return;' +
+    'const all=Array.from(grid.querySelectorAll(".route-card"));' +
+    'function render(){const q=search.value.trim().toLowerCase(),selectedBrand=brand?brand.value:"",range=price.value;let visible=all.filter(card=>{const amount=Number(card.dataset.price||0);return(!q||String(card.dataset.search||"").includes(q))&&(!selectedBrand||card.dataset.brand===selectedBrand)&&(range==="under5000"?amount<5000:range==="5000to10000"?amount>=5000&&amount<=10000:range==="over10000"?amount>10000:true);});' +
+    'if(sort.value==="name")visible.sort((a,b)=>String(a.dataset.search).localeCompare(String(b.dataset.search)));' +
+    'if(sort.value==="low")visible.sort((a,b)=>Number(a.dataset.price||0)-Number(b.dataset.price||0));' +
+    'if(sort.value==="high")visible.sort((a,b)=>Number(b.dataset.price||0)-Number(a.dataset.price||0));' +
+    'grid.replaceChildren(...visible);count.textContent=visible.length+(visible.length===1?" product":" products");empty.hidden=visible.length>0;}' +
+    'search.addEventListener("input",render);if(brand)brand.addEventListener("change",render);price.addEventListener("change",render);sort.addEventListener("change",render);render();' +
+    '})();</script>';
+  return controls +
+    '<p class="route-count" id="route-count">' + products.length + (products.length === 1 ? " product" : " products") + '</p>' +
+    '<section class="route-grid" id="route-grid">' + cards + '</section>' +
+    '<p class="route-empty" id="route-empty" hidden>No products match these filters. Try changing your search or filters.</p>' +
+    script;
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"]/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[ch]);
 }
