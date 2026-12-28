@@ -187,6 +187,15 @@ export async function generatePreviewRoutes({ siteRoot, publicBase = "/cosmetic-
   if (!Array.isArray(catalog) || catalog.length === 0) throw new Error("Preview catalogue is missing or empty.");
   const slugs = catalog.map(product => product.slug);
   if (new Set(slugs).size !== slugs.length) throw new Error("Product slugs must be unique before route generation.");
+  const rootPath = path.resolve(siteRoot);
+  const availableImages = new Set();
+  for (const product of catalog) {
+    const image = String(product.image || "");
+    if (!image) continue;
+    const imagePath = path.resolve(rootPath, image);
+    if (!imagePath.startsWith(rootPath + path.sep)) continue;
+    try { await access(imagePath); availableImages.add(image); } catch { /* Exact photo not available in this preview. */ }
+  }
   const writePage = async (route, html) => {
     const folder = path.join(siteRoot, route);
     await mkdir(folder, { recursive: true });
@@ -223,28 +232,27 @@ export async function generatePreviewRoutes({ siteRoot, publicBase = "/cosmetic-
 
   for (const category of CATEGORY_DEFS) {
     const matches = catalog.filter(product => matchesCategory(product, category.slug));
-    const cards = matches.map(product => productCard(product, publicBase)).join("");
-    const body = `<main class="route-shell"><a class="breadcrumb" href="${publicBase}/categories/">Home / Categories / ${category.name}</a><section class="route-intro"><span class="route-eyebrow">CATEGORY EDIT</span><h1>${category.name}</h1><p>${category.description}</p></section><p class="route-count">${matches.length} matching products</p><section class="route-grid">${cards || '<p class="route-empty">No products are currently classified in this category.</p>'}</section></main>`;
+    const collection = filterCollectionMarkup(matches, true, publicBase, availableImages);
+    const body = `<main class="route-shell"><a class="breadcrumb" href="${publicBase}/categories/">Home / Categories / ${category.name}</a><section class="route-intro"><span class="route-eyebrow">CATEGORY EDIT</span><h1>${category.name}</h1><p>${category.description}</p></section>${collection}</main>`;
     await writePage(`categories/${category.slug}`, pageShell(category.name, category.description, body, publicBase));
   }
 
   for (const [slug, name] of brands) {
     const matches = catalog.filter(product => slugify(product.brand) === slug);
-    const body = `<main class="route-shell"><a class="breadcrumb" href="${publicBase}/brands/">Home / Brands / ${escapeHtml(name)}</a><section class="route-intro"><span class="route-eyebrow">BRAND EDIT</span><h1>${escapeHtml(name)}</h1><p>Products listed under ${escapeHtml(name)} in the Cosmetic House catalogue.</p></section><p class="route-count">${matches.length} products listed</p><section class="route-grid">${matches.map(product => productCard(product, publicBase)).join("")}</section></main>`;
+    const collection = filterCollectionMarkup(matches, false, publicBase, availableImages);
+    const body = `<main class="route-shell"><a class="breadcrumb" href="${publicBase}/brands/">Home / Brands / ${escapeHtml(name)}</a><section class="route-intro"><span class="route-eyebrow">BRAND EDIT</span><h1>${escapeHtml(name)}</h1><p>Products listed under ${escapeHtml(name)} in the Cosmetic House catalogue.</p></section>${collection}</main>`;
     await writePage(`brands/${slug}`, pageShell(name, `Browse ${name} products at Cosmetic House.lk.`, body, publicBase));
   }
 
   for (const product of catalog) {
-    const imagePath = path.join(siteRoot, String(product.image || ""));
-    const { access } = await import("node:fs/promises");
-    let imageExists = false;
-    try { await access(imagePath); imageExists = true; } catch { /* Use the logo fallback and label it honestly. */ }
-    const image = imageExists ? `${publicBase}/${escapeHtml(product.image)}` : `${publicBase}/cosmetic-house-logo.jpeg`;
-    const imageNotice = imageExists ? "" : '<p class="image-note">The exact product photo is not included in this preview.</p>';
+    const imageExists = Boolean(product.image && availableImages.has(product.image));
+    const imageMarkup = imageExists
+      ? `<img src="${publicBase}/${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="eager">`
+      : '<div class="product-photo-placeholder" role="img" aria-label="Exact product photo unavailable"><span>Exact product photo is not available in this preview.</span></div>';
     const description = safeDescription(product);
     const route = `products/${product.slug}`;
     const body = `<main class="route-shell"><a class="breadcrumb" href="${publicBase}/shop/">Home / Shop / ${escapeHtml(product.brand || "")}</a>
-      <section class="product-detail"><div><div class="product-photo"><img src="${image}" alt="${escapeHtml(product.name)}" loading="eager"></div>${imageNotice}</div>
+      <section class="product-detail"><div><div class="product-photo">${imageMarkup}</div></div>
       <div class="product-info"><span class="product-brand">${escapeHtml(product.brand || "Cosmetic House")} · ${escapeHtml(product.category || product.type || "Beauty")}</span>
       <h1>${escapeHtml(product.name)}</h1><div class="product-price">${money(product.price)}</div><p class="product-availability">Availability: confirmed on request</p>
       <p class="product-description">${escapeHtml(description)}</p>
